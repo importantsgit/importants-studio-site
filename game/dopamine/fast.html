@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<title>도파민 참기 — 도파민 중독 테스트 2부</title>
+<style>
+[hidden] { display: none !important; }
+:root{ --ink:#f2f5f9; --dim:#9fb0c3; --mint:#7fd6c2; --mint2:#4fb3a0; --s:180px; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;background:#05070c;color:var(--ink);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+#device{position:relative;width:100%;height:100%;overflow:hidden;background:#0a1020;isolation:isolate}
+@media (min-width:600px) and (min-height:620px){
+  body{background:#0b0f18}
+  #device{width:390px;height:min(844px, calc(100% - 44px));border-radius:52px;
+    box-shadow:0 0 0 11px #17191f, 0 0 0 13px #30333b, 0 40px 90px rgba(0,0,0,.65)}
+  #island{display:block}
+}
+#island.tm{display:flex !important;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+#island{display:none;position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:60;pointer-events:none}
+
+/* wallpaper */
+#wall{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(60% 40% at 18% 18%, rgba(80,150,170,.55) 0%, rgba(80,150,170,0) 70%),
+    radial-gradient(55% 45% at 88% 62%, rgba(110,90,190,.5) 0%, rgba(110,90,190,0) 70%),
+    radial-gradient(70% 40% at 30% 95%, rgba(40,110,120,.45) 0%, rgba(40,110,120,0) 70%),
+    linear-gradient(165deg,#10283a 0%,#141c38 55%,#0a1020 100%)}
+#wallDim{position:absolute;inset:0;z-index:1;background:rgba(5,8,14,.45);transition:opacity .5s;pointer-events:none}
+#wallDim.off{opacity:0}
+
+/* status bar */
+#sb{position:absolute;left:0;right:0;top:0;height:calc(48px + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 14px) 26px 0 30px;
+  display:flex;align-items:flex-start;justify-content:space-between;z-index:55;pointer-events:none;font-size:15px;font-weight:600;color:#fff;letter-spacing:.2px}
+#sb .r{display:flex;align-items:center;gap:6px;font-size:13px}
+#sbBatTxt{font-size:12px;font-weight:600;min-width:18px;text-align:right}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:5}
+.screen.on{display:flex}
+.screen:not(.on){display:none !important}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:600;text-decoration:none;display:block;text-align:center;width:100%}
+.btn-main{background:var(--mint);color:#0b1d1a}
+.btn-ghost{background:rgba(255,255,255,.1);color:var(--ink)}
+.btn-line{background:transparent;color:var(--mint);border:1px solid rgba(127,214,194,.45)}
+
+/* mute chip */
+#muteBtn{position:absolute;right:14px;top:calc(50px + env(safe-area-inset-top));z-index:70;width:auto;display:flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(10,30,28,.72);color:var(--mint);border:1px solid rgba(127,214,194,.55)}
+#muteBtn svg{width:15px;height:15px}
+#device.inplay #muteBtn{right:auto;top:auto;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+
+/* start / result */
+.panel{overflow-y:auto;scrollbar-width:none;touch-action:pan-y;padding:calc(92px + env(safe-area-inset-top)) 20px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.panel::-webkit-scrollbar{display:none}
+#start{justify-content:center}
+.glass{background:rgba(14,20,32,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;gap:14px}
+.logo{width:68px;height:68px;border-radius:50%;margin:0 auto;
+  background:radial-gradient(circle at 40% 35%, #c9f5ea 0%, var(--mint) 38%, var(--mint2) 70%, rgba(79,179,160,0) 72%);box-shadow:0 0 40px rgba(127,214,194,.3)}
+h1{margin:0;text-align:center;font-size:30px;letter-spacing:-.5px}
+.lead{margin:0;text-align:center;font-size:16px;line-height:1.55}
+.howto{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--dim);line-height:1.45}
+.howto .row{display:flex;gap:10px;align-items:flex-start}
+.howto .row.hi{color:var(--ink)}
+.howto .tag{flex:none;font-size:12px;border-radius:8px;padding:2px 8px;background:rgba(255,255,255,.1);margin-top:1px}
+.howto .row.hi .tag{background:rgba(127,214,194,.22);color:var(--mint)}
+kbd{font-family:inherit;font-size:.92em;border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:rgba(255,255,255,.08)}
+.best{text-align:center;color:var(--dim);font-size:14px}
+.foot{text-align:center;color:#7d8ea3;font-size:12px}
+
+/* play: lock screen */
+#play{touch-action:none}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
+#lockTop{position:absolute;left:0;right:0;top:calc(52px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+#lockTop svg{width:16px;height:16px;opacity:.9}
+#lockDate{font-size:17px;font-weight:600;margin-top:2px;opacity:.92}
+#lockClock{font-size:78px;font-weight:600;letter-spacing:-2px;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums}
+.orb-wrap{position:absolute;left:50%;top:46%;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);margin-top:calc(var(--s) / -2);
+  touch-action:none;cursor:pointer;z-index:3;will-change:transform}
+.ring{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none}
+.ring circle{fill:none;stroke-width:1.6}
+.ring-bg{stroke:rgba(255,255,255,.12)}
+.ring-fg{stroke:var(--mint);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dasharray:301.6;stroke-dashoffset:301.6}
+.orb{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 42% 38%, rgba(196,244,232,.95) 0%, rgba(127,214,194,.86) 32%, rgba(79,179,160,.76) 62%, rgba(40,110,100,.6) 100%);
+  box-shadow:0 0 50px rgba(127,214,194,.2), inset 0 0 30px rgba(255,255,255,.15);color:#0b2722;transition:box-shadow 1.2s}
+.orb.breathing{animation:breathe 8s ease-in-out infinite}
+.orb.held{box-shadow:0 0 80px rgba(127,214,194,.32), inset 0 0 30px rgba(255,255,255,.2)}
+.orb.held.lv1{box-shadow:0 0 95px rgba(127,214,194,.4), inset 0 0 30px rgba(255,255,255,.22)}
+.orb.held.lv2{box-shadow:0 0 110px rgba(140,224,204,.48), inset 0 0 34px rgba(255,255,255,.25)}
+.orb.held.lv3{box-shadow:0 0 130px rgba(160,236,214,.56), inset 0 0 38px rgba(255,255,255,.3)}
+@keyframes breathe{0%{transform:scale(.9)}50%{transform:scale(1.05)}100%{transform:scale(.9)}}
+.orb-text{font-size:21px;font-weight:700;letter-spacing:-.3px;text-align:center;padding:0 12px;line-height:1.25}
+.orb-sub{font-size:12px;margin-top:4px;opacity:.75;text-align:center;font-variant-numeric:tabular-nums}
+.pulse{position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(160,236,214,.7);pointer-events:none;animation:ringOut 1.8s ease-out both}
+@keyframes ringOut{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+#marks{position:absolute;left:0;right:0;top:calc(46% + var(--s) / 2 + 20px);display:flex;justify-content:center;gap:10px;pointer-events:none;z-index:2}
+#marks span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);transition:background 1s, box-shadow 1s}
+#marks span.lit{background:var(--mint);box-shadow:0 0 10px rgba(127,214,194,.7)}
+#caption,#readyHint{position:absolute;left:18px;right:18px;top:calc(46% + var(--s) / 2 + 38px);text-align:center;font-size:14px;color:#dfe8f1;
+  pointer-events:none;z-index:2;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+#caption{opacity:0;transition:opacity .6s}
+#caption.show{opacity:1}
+
+#lockBottom .lbtn{position:absolute;bottom:calc(44px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,24,32,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:4;cursor:pointer}
+#lockBottom .lbtn svg{width:22px;height:22px}
+#btnLight{left:44px}
+#btnCam{right:44px}
+#unlockBar{position:absolute;left:0;right:0;bottom:0;height:calc(34px + env(safe-area-inset-bottom));z-index:4;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#unlockBar .t{font-size:12px;opacity:.75;margin-top:0}
+#unlockBar .h{width:134px;height:5px;border-radius:3px;background:#fff;margin-top:8px}
+#unlockTxt{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.7;z-index:4;cursor:pointer}
+
+svg.ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* notifications */
+#stack{position:absolute;left:10px;right:10px;bottom:calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;z-index:6;pointer-events:none}
+#hu{position:absolute;left:8px;right:8px;top:calc(50px + env(safe-area-inset-top));z-index:7;pointer-events:none}
+.ncw{position:relative;pointer-events:auto;cursor:pointer}
+.ncw .peek{display:none;position:absolute;left:12px;right:12px;bottom:-6px;height:30px;border-radius:0 0 18px 18px;background:rgba(232,236,242,.5)}
+.ncw.multi{margin-bottom:6px}
+.ncw.multi .peek{display:block}
+.nc{position:relative;background:rgba(244,246,250,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  color:#121418;border-radius:20px;padding:10px 13px 11px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.ncw.enter{animation:ncIn .38s ease-out both}
+.ncw.hu{animation:huIn .38s ease-out both}
+.ncw.out{animation:ncOut .28s ease-in both;pointer-events:none}
+@keyframes ncIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes huIn{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@keyframes ncOut{from{opacity:1}to{opacity:0;transform:scale(.97)}}
+.nc-h{display:flex;align-items:center;gap:7px;font-size:12px;color:#565c66}
+.ic{flex:none;width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:13px;height:13px}
+.nc-app{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-time{flex:none;color:#7a808a}
+.nc-ti{font-size:14.5px;font-weight:700;margin-top:4px;line-height:1.3;word-break:keep-all}
+.nc-bd{font-size:14px;line-height:1.36;margin-top:1px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc-more{font-size:12px;color:#6c727c;margin-top:4px}
+.nc-x{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:rgba(240,242,246,.95);color:#333;font-size:15px;line-height:24px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.nc.dark{background:rgba(26,30,38,.82);color:#f2f5f9}
+.nc.dark .nc-h,.nc.dark .nc-time,.nc.dark .nc-more{color:#a8b3c2}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#6c727c;animation:dot 1.5s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.25s}
+.typing i:nth-child(3){animation-delay:.5s}
+@keyframes dot{0%,100%{opacity:.3}50%{opacity:1}}
+#pill{pointer-events:auto;align-self:center;font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;background:rgba(244,246,250,.7);color:#222;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer;display:none}
+
+/* live activity */
+#live{position:absolute;left:12px;right:12px;top:calc(196px + env(safe-area-inset-top));z-index:5;display:none;cursor:pointer;
+  background:rgba(14,18,26,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:22px;padding:11px 14px 12px;color:#fff}
+#live .row{display:flex;align-items:center;gap:10px}
+#live .ic{width:32px;height:32px;border-radius:9px}
+#live .ic svg{width:19px;height:19px}
+#live .tx{flex:1;min-width:0}
+#live .a{font-size:12px;color:#b8c3d1}
+#live .b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#live .eta{font-size:13px;font-weight:700;color:#7ee0a5}
+#live .bar{display:flex;gap:4px;margin-top:9px}
+#live .bar span{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .6s}
+#live .bar span.on{background:#7ee0a5}
+
+/* dialogs */
+#modal{position:absolute;inset:0;z-index:8;pointer-events:none}
+.dlg{pointer-events:auto;position:absolute;left:50%;top:50%;width:270px;max-width:calc(100% - 48px);transform:translate(-50%,-50%);
+  background:rgba(238,239,243,.9);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#111;border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center;animation:fadeIn .22s ease-out both;cursor:default}
+.dlg .dt{font-weight:600;font-size:17px;padding:19px 16px 3px}
+.dlg .db{font-size:13px;color:#333;padding:0 16px 18px;line-height:1.4;word-break:keep-all}
+.dlg .dbtns{display:flex;border-top:1px solid rgba(60,60,67,.29)}
+.dlg .dbtns div{flex:1;padding:11px 6px;font-size:17px;color:#0a7aff;cursor:pointer}
+.dlg .dbtns div+div{border-left:1px solid rgba(60,60,67,.29);font-weight:600}
+.sheet{pointer-events:auto;position:absolute;left:50%;top:50%;width:min(300px, calc(100% - 40px));transform:translate(-50%,-50%);
+  background:rgba(250,248,240,.93);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#1e1a10;border-radius:26px;padding:24px 20px 18px;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);animation:fadeIn .35s ease-out both;cursor:pointer}
+.sheet .si{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 40% 35%, #fff2c0, #f3c54d 60%, #d89a1c);display:flex;align-items:center;justify-content:center;color:#fff}
+.sheet .si svg{width:28px;height:28px}
+.sheet .s1{font-size:14px;opacity:.65}
+.sheet .s2{font-size:25px;font-weight:800;margin:4px 0;letter-spacing:-.5px}
+.sheet .s3{font-size:13px;opacity:.7;margin-bottom:16px;line-height:1.4}
+.sheet .sb2{background:#1e1a10;color:#fff7dc;border-radius:14px;padding:13px;font-weight:700}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* call */
+#callLayer{position:absolute;inset:0;z-index:9;pointer-events:none}
+.call{position:absolute;inset:0;background:rgba(18,22,26,.62);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);
+  display:flex;flex-direction:column;align-items:center;padding:calc(96px + env(safe-area-inset-top)) 24px calc(110px + env(safe-area-inset-bottom));animation:fadeIn .4s ease-out both;color:#fff;pointer-events:none}
+.call .lbl{font-size:16px;color:#d5dde5}
+.call .who{font-size:34px;font-weight:500;margin-top:4px}
+.call .small{margin-top:auto;width:100%;display:flex;justify-content:space-between;padding:0 18px;margin-bottom:34px}
+.call .sbtn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#e6edf3;cursor:pointer}
+.call .sbtn span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.call .sbtn svg{width:20px;height:20px}
+.call .big{width:100%;display:flex;justify-content:space-between;padding:0 10px}
+.call .cbtn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#e6edf3;cursor:pointer}
+.call .cbtn span{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.call .cbtn svg{width:30px;height:30px;fill:#fff;stroke:none}
+.call .dec span{background:#eb4e3d}
+.call .dec svg{transform:rotate(135deg)}
+.call .acc span{background:#34c759;animation:softPulse 2.4s ease-in-out infinite}
+@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,199,89,.45)}50%{box-shadow:0 0 0 14px rgba(52,199,89,0)}}
+
+/* results */
+.result{text-align:center;background:rgba(6,9,16,.55)}
+.r-time{font-size:44px;font-weight:800;letter-spacing:-1px;margin:0}
+.r-reason{font-size:17px;margin:0;line-height:1.45;word-break:keep-all}
+.r-reason b{color:#ffb4a2}
+.r-title{display:block;margin:0 auto;font-size:24px;font-weight:800;letter-spacing:-.5px;color:var(--mint);line-height:1.3}
+.r-best{font-size:13px;color:var(--dim)}
+.sec{background:rgba(255,255,255,.06);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.sec h3{margin:0;font-size:13px;font-weight:600;color:var(--dim)}
+.snapbox{pointer-events:none;position:relative}
+.snapbox > *{position:relative !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important;
+  animation:none !important;margin:0 auto !important;width:100% !important;max-width:340px;display:block}
+.snapbox .ncw .peek{display:none}
+.snapnote{font-size:14px;line-height:1.5;color:#dfe8f1}
+.bub{align-self:flex-start;max-width:92%;background:rgba(255,255,255,.12);border-radius:16px 16px 16px 6px;padding:8px 12px;font-size:14px;line-height:1.4;word-break:keep-all}
+.bub.aside{background:none;padding:2px 4px;color:var(--dim);font-size:13px}
+.share{display:none;flex:none;width:100%;resize:none;overflow:hidden;field-sizing:content;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:14px;padding:10px 12px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.copymsg{font-size:12px;color:var(--mint);min-height:16px}
+.btns{display:flex;flex-direction:column;gap:10px}
+#clear .calm{width:110px;height:110px;margin:0 auto 4px;border-radius:50%;
+  background:radial-gradient(circle at 42% 38%, #c9f5ea 0%, var(--mint) 40%, var(--mint2) 72%, rgba(79,179,160,0) 74%);
+  box-shadow:0 0 70px rgba(127,214,194,.35);animation:breathe 10s ease-in-out infinite}
+#clear h2{margin:0;font-size:26px}
+#clear p{margin:0;color:#c9d5e2;line-height:1.6;font-size:15px}
+
+@media (prefers-reduced-motion: reduce){
+  .orb.breathing,#clear .calm,.call .acc span,.typing i{animation:none}
+  .ncw.enter,.ncw.hu,.dlg,.sheet,.call{animation:fadeIn .2s linear both}
+  .ncw.out{animation:none;opacity:0}
+  .pulse{animation:pulseFade 1.6s ease-out both}
+  @keyframes pulseFade{from{opacity:.7}to{opacity:0}}
+}
+
+/* 2026-12 결과 화면: 1부 리포트와 같은 결(검정 바탕 + 회색 판) */
+.result{background:#000}
+.result .r-time{font-size:46px}
+.result .r-title{color:#fff;font-size:28px}
+.result .sec{background:#1c1c1e;border-radius:22px;padding:16px;gap:10px}
+.result .sec h3{color:#8e8e93}
+.result .r-best{color:#0a84ff;font-weight:600}
+.result .bub{background:#2c2c2e}
+.result .btn-main{background:#fff;color:#000;border-radius:16px}
+.result .btn-ghost{background:#2c2c2e;color:#fff;border-radius:16px}
+.result .btn-line{background:#1e3a2b;color:#5fe39a;border:0;border-radius:16px}
+.result .copymsg{color:#8e8e93}
+.result .copymsg:empty{min-height:0}
+
+/* 2026-12 2부 개편: 사진 잠금화면 + 유리 원 + 한 줄씩 읽히는 결과 */
+#wall{background:#1b2a33 url(v/sea.jpg) center/cover no-repeat}
+#wallDim{background:rgba(0,0,0,.32)}
+#start{justify-content:space-between;align-items:center;text-align:center;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom));gap:18px}
+.st-date{font-size:19px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.3);min-height:24px}
+.st-mid{display:flex;flex-direction:column;gap:10px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+#start h1{font-size:30px;font-weight:800;letter-spacing:-.6px}
+#start .lead{font-size:16px;line-height:1.5;color:rgba(255,255,255,.92)}
+.go{width:184px;height:184px;flex:none;border-radius:50%;padding:0;font-size:24px;font-weight:700;color:#fff;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.18)}
+.go:active{transform:scale(.97)}
+.st-bot{display:flex;flex-direction:column;gap:8px;max-width:330px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.howto{font-size:14px;color:#fff;line-height:1.45}
+.howto .row{display:none}
+.howto .row.hi{display:block}
+#start .best{color:rgba(255,255,255,.85)}
+#start .foot{color:rgba(255,255,255,.7)}
+#lockClock{font-size:92px;font-weight:700;color:rgba(255,255,255,.94);text-shadow:0 2px 18px rgba(0,0,0,.15)}
+#lockDate{font-size:18px}
+.orb{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.18);color:#fff}
+.orb.held,.orb.held.lv1,.orb.held.lv2,.orb.held.lv3{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 6px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.2)}
+.orb.held{background:rgba(255,255,255,.24)}
+.orb-text{font-size:24px}
+.orb-sub{opacity:.85}
+.ring circle{stroke-width:2.2}
+.ring-bg{stroke:rgba(255,255,255,.25)}
+.ring-fg{stroke:#fff}
+.pulse{border-color:rgba(255,255,255,.7)}
+#marks span.lit{background:#fff;box-shadow:none}
+#muteBtn{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.result{text-align:left;gap:12px}
+.r-k{margin:0;font-size:15px;font-weight:600;color:#8e8e93}
+.result .r-time{font-size:64px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:0}
+.r-time small{font-size:26px;font-weight:600;color:#8e8e93;letter-spacing:0;margin-left:6px}
+.result > *{flex-shrink:0}
+.r-bar{height:8px;border-radius:4px;background:#2c2c2e;overflow:hidden;margin:2px 0}
+.r-bar i{display:block;height:100%;width:0;background:#ff453a;border-radius:4px}
+.r-bar.ok i{background:#30d158}
+.r-why{margin:0;font-size:19px;font-weight:600;line-height:1.4;word-break:keep-all}
+.result .r-title{display:block;margin:0;font-size:26px;font-weight:800;color:#fff;text-align:left}
+.result .r-best{color:#8e8e93;font-weight:500;font-size:14px}
+.result .sec{gap:8px}
+.result .snapnote{color:#d1d1d6}
+#device.inres #muteBtn{display:none}
+.hack{position:absolute;inset:0;pointer-events:none;z-index:2}
+#device.hacking #muteBtn{display:none}
+.hack.glitch{animation:hkGl .5s steps(3) both}
+@keyframes hkGl{0%{transform:translate(0,0);opacity:1}25%{transform:translate(-6px,3px);opacity:.6}50%{transform:translate(5px,-2px);opacity:1}75%{transform:translate(-3px,-4px);opacity:.7}100%{transform:none;opacity:1}}
+.hk-home{position:absolute;inset:0;opacity:0;transform:scale(1.08);transition:opacity .35s,transform .35s;background:rgba(8,10,14,.35);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.hack.home .hk-home{opacity:1;transform:none}
+.hk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:calc(150px + env(safe-area-inset-top)) 18px 0}
+.hk-i{display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto;cursor:pointer}
+.hk-i span{width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff}
+.hk-i span svg{width:30px;height:30px}
+.hk-i em{font-style:normal;font-size:11.5px;color:#fff}
+.hk-i.pop span{animation:hkPop .4s ease-out both}
+@keyframes hkPop{50%{transform:scale(.8)}100%{transform:scale(1)}}
+.hk-app{position:absolute;inset:0;background:#000;color:#fff;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.hk-app.show{transform:none}
+.hk-top{padding:calc(128px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid #2c2c2e;text-align:center;font-size:17px}
+.hk-msgs{flex:1;padding:16px}
+.hk-b{display:inline-block;background:#262629;border-radius:18px;padding:9px 13px;font-size:15px}
+.hk-in{display:flex;gap:8px;align-items:center;padding:10px 12px calc(40px + env(safe-area-inset-bottom))}
+.hk-tx{flex:1;min-height:38px;border:1px solid #3a3a3c;border-radius:19px;padding:8px 14px;font-size:15px}
+.hk-tx::after{content:"";display:inline-block;width:2px;height:17px;background:#0a84ff;vertical-align:-3px;margin-left:1px;animation:dot 1s steps(1) infinite}
+.hk-send{width:36px;height:36px;border-radius:50%;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;animation:softPulse 1.6s ease-in-out infinite}
+.hk-send svg{width:20px;height:20px}
+.hk-pay{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 24px}
+.hk-pay p{margin:0;font-size:16px;color:#8e8e93}
+.hk-pay strong{font-size:38px;letter-spacing:-1px}
+.hk-prog{width:100%;height:8px;border-radius:4px;background:#2c2c2e;overflow:hidden;margin-top:14px}
+.hk-prog i{display:block;height:100%;width:0;background:#3182f6;animation:hkProg 3s linear forwards}
+@keyframes hkProg{to{width:92%}}
+.hk-cancel{margin:0 16px calc(40px + env(safe-area-inset-bottom));padding:15px;border-radius:16px;background:#1c1c1e;color:#ff453a;font-style:normal;font-weight:700;text-align:center;pointer-events:auto;cursor:pointer}
+.hk-bar{position:absolute;left:10px;right:10px;top:calc(50px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:#ff3b30;color:#fff;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s}
+.hack.home .hk-bar{opacity:1;transform:none}
+.hk-bar div{flex:1;display:flex;flex-direction:column}
+.hk-bar b{font-size:15px}
+.hk-bar span{font-size:12.5px;opacity:.9}
+.hk-stop{font-style:normal;font-weight:700;font-size:14px;background:#fff;color:#ff3b30;border-radius:12px;padding:8px 12px;pointer-events:auto;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.hack.glitch,.hk-i.pop span,.hk-send{animation:none}.hk-home,.hk-app,.hk-bar{transition:none}}
+#clear p.r-k{font-size:15px;color:#8e8e93;line-height:1.4}
+#clear p.r-time{font-size:64px;color:#fff;line-height:1.05}
+#clear p.r-why{font-size:19px;color:#fff;line-height:1.4}
+#device.inres #sb{background:#000;height:calc(46px + env(safe-area-inset-top))}
+</style>
+</head>
+<body>
+<div id="device">
+  <div id="wall"></div>
+  <div id="wallDim"></div>
+  <div id="island"></div>
+
+  <div id="sb" aria-hidden="true">
+    <span id="sbTime">9:41</span>
+    <span class="r">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff" opacity=".4"/></svg>
+      <span>5G</span>
+      <span id="sbBatTxt">34</span>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" opacity=".5"/><rect id="batFill" x="2" y="2" width="7" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4" width="2" height="5" rx="1" fill="#fff" opacity=".5"/></svg>
+    </span>
+  </div>
+
+  <section id="start" class="screen panel on">
+    <div class="st-date" id="stDate"></div>
+    <div class="st-mid">
+      <h1>3분만 아무것도 안 하기</h1>
+      <p class="lead">3분 동안 꾹 누른 채 버티세요.<br>알림을 누르거나 손을 떼면 끝이에요.</p>
+    </div>
+    <button class="go" id="goBtn" type="button">시작</button>
+    <div class="st-bot">
+      <div class="howto">
+        <div class="row" id="howTouch">휴대폰에서는 원을 손가락으로 꾹 누르세요.</div>
+        <div class="row" id="howKey">컴퓨터에서는 <kbd>스페이스바</kbd>를 꾹 누르세요. 마우스는 자유예요. 그래서 위험해요.</div>
+      </div>
+      <div class="best" id="bestStart">최고 기록: 아직 없음</div>
+      <div class="best" id="chal" hidden style="color:#fff;font-weight:700"></div>
+      <div class="foot">화면의 알림은 전부 가짜예요. 진짜 같아도요. 소리가 나요.</div>
+    </div>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="stage" id="stage">
+      <div id="lockTop">
+        <svg class="ln" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <div id="lockDate">12월 9일 수요일</div>
+        <div id="lockClock">9:41</div>
+      </div>
+      <div id="live"></div>
+      <div class="orb-wrap" id="orbWrap" aria-label="누르고 있을 원">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="48"/><circle class="ring-fg" id="ringFg" cx="50" cy="50" r="48"/></svg>
+        <div class="orb" id="orb"><div class="orb-text" id="orbText">꾹</div><div class="orb-sub" id="orbSub">눌러서 시작</div></div>
+      </div>
+      <div id="marks"><span></span><span></span><span></span></div>
+      <div id="readyHint"></div>
+      <div id="caption"></div>
+      <div id="stack"><div id="pill"></div></div>
+      <div id="hu"></div>
+      <div id="lockBottom">
+        <div class="lbtn" id="btnLight"><svg class="ln" viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/><path d="M12 13v2"/></svg></div>
+        <div class="lbtn" id="btnCam"><svg class="ln" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <div id="unlockTxt">잠금 해제하려면 위로 쓸어 올리기</div>
+        <div id="unlockBar"><div class="h"></div></div>
+      </div>
+      <div id="modal"></div>
+    </div>
+    <div id="callLayer"></div>
+  </section>
+
+  <section id="fail" class="screen panel result">
+    <p class="r-k">3분 참기 결과</p>
+    <p class="r-time"><span id="fTime">0초</span><small>/ 3분</small></p>
+    <div class="r-bar"><i id="fBar"></i></div>
+    <p class="r-why" id="fReason"></p>
+    <div class="sec"><span class="r-title" id="fTitle"></span><div class="r-best" id="fBest"></div></div>
+    <div class="sec"><h3 id="fSnapH">이거 보고 눌렀어요</h3><div class="snapbox" id="fSnap"></div></div>
+    <div class="sec"><h3 id="fEpiH">참았으면 이렇게 됐어요</h3><div id="fEpi" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <textarea class="share" id="fShare" rows="3" readonly></textarea>
+    <div class="copymsg" id="fCopyMsg"></div>
+    <div class="btns">
+      <button class="btn-main" id="fCopy" type="button">결과 공유</button>
+      <a class="btn btn-line" id="fPhish" href="../phishing-survival/index.html" hidden>피싱 문자 피하기 연습하러 가기</a>
+      <button class="btn-ghost" id="fRetry" type="button">다시 하기</button>
+    </div>
+  </section>
+
+  <section id="clear" class="screen panel result">
+    <p class="r-k">3분 참기 결과</p>
+    <p class="r-time">3분<small>/ 3분</small></p>
+    <div class="r-bar ok"><i style="width:100%"></i></div>
+    <p class="r-why" id="cDesc"></p>
+    <div class="sec"><span class="r-title">디지털 수도승</span><div class="r-best" id="cBest"></div></div>
+    <div class="sec"><h3>제일 끈질겼던 알림</h3><div class="snapnote" id="cHard"></div></div>
+    <textarea class="share" id="cShare" rows="3" readonly></textarea>
+    <div class="copymsg" id="cCopyMsg"></div>
+    <div class="btns">
+      <button class="btn-main" id="cCopy" type="button">결과 공유</button>
+      <a class="btn btn-line" href="overload.html">1부: 반대로 과부하 걸어 보기</a>
+      <button class="btn-ghost" id="cRetry" type="button">다시 하기</button>
+    </div>
+  </section>
+
+  <button id="muteBtn" type="button" aria-pressed="false"></button>
+</div>
+<script src="card.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DURATION = 180;
+  var GRACE_MS = 300;
+  var DRIFT_START = 150;
+  var DRIFT_OUT_MS = 500;
+  var MAX_GROUPS = 4;
+  var CREEP_AT = 90;
+  var BEST_KEY = 'dopamineFast.best.v1';
+  var MUTE_KEY = 'dopamineFast.muted.v1';
+  var RING_LEN = 301.6;
+  var MILESTONES = [30, 60, 120];
+  var MILESTONE_TEXT = ['30초. 숨이 고르네요.', '1분. 알림은 기다려 줘요.', '2분. 거의 다 왔어요. 원만 보세요.'];
+
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  // ---------- storage ----------
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function loadBest() { var v = parseFloat(lsGet(BEST_KEY)); return isFinite(v) ? v : 0; }
+  function saveBest(v) { lsSet(BEST_KEY, String(v)); }
+
+  // ---------- sound ----------
+  var Snd = (function () {
+    var ctx = null, master = null, muted = false, pad = null, ringTimer = 0, duckF = 1, breathIn = true;
+    function init() {
+      if (!ctx) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          ctx = new AC();
+          var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.25;
+          master = ctx.createGain();
+          master.gain.value = muted ? 0 : 0.7;
+          master.connect(comp); comp.connect(ctx.destination);
+        } catch (e) { ctx = null; return; }
+      }
+      if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+    }
+    function on() { return !!ctx && !muted; }
+    function tone(f, at, dur, vol, type, opt) {
+      if (!on()) return;
+      opt = opt || {};
+      try {
+        var t = ctx.currentTime + (at || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(f, t);
+        if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t + (opt.glide || dur));
+        var a = opt.attack || 0.008;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + a);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, a + 0.02));
+        o.connect(g);
+        var out = g;
+        if (opt.lp) { var fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = opt.lp; g.connect(fl); out = fl; }
+        out.connect(master);
+        o.start(t); o.stop(t + dur + 0.05);
+      } catch (e) {}
+    }
+    function tick() { tone(2400, 0, 0.03, 0.025, 'square', { lp: 4000, attack: 0.002 }); }
+    var CH = {
+      talk: function () { tick(); tone(1046, 0.03, 0.22, 0.05); tone(1397, 0.11, 0.3, 0.045); },
+      sms: function () { tone(1568, 0, 0.14, 0.04, 'triangle'); tone(1568, 0.17, 0.14, 0.04, 'triangle'); tone(2093, 0.34, 0.25, 0.035, 'triangle'); },
+      shop: function () { tone(784, 0, 0.2, 0.04, 'triangle'); tone(988, 0.07, 0.2, 0.04, 'triangle'); tone(1175, 0.14, 0.3, 0.04, 'triangle'); },
+      stock: function () { tone(1760, 0, 0.08, 0.03, 'square', { lp: 3000 }); tone(2637, 0.07, 0.25, 0.03, 'triangle'); },
+      sns: function () { tone(320, 0, 0.14, 0.06, 'sine', { to: 960, glide: 0.08 }); },
+      pay: function () { tone(1318, 0, 0.18, 0.04, 'triangle'); tone(1760, 0.09, 0.35, 0.04, 'triangle'); },
+      ticket: function () { tick(); tone(988, 0.02, 0.16, 0.045); tone(988, 0.2, 0.16, 0.045); tone(1318, 0.38, 0.3, 0.04); },
+      deliv: function () { tone(659, 0, 0.35, 0.05); tone(1318, 0, 0.2, 0.015); tone(880, 0.13, 0.4, 0.05); },
+      sys: function () { tone(523, 0, 0.25, 0.04); tone(392, 0.14, 0.35, 0.04); },
+      screen: function () { tone(587, 0, 0.3, 0.035); tone(880, 0.12, 0.4, 0.03); },
+      ad: function () { tone(880, 0, 0.18, 0.035); },
+      video: function () { tone(740, 0, 0.15, 0.035, 'triangle'); tone(988, 0.09, 0.2, 0.03, 'triangle'); },
+      game: function () { [523, 784, 1046].forEach(function (f, i) { tone(f, i * 0.07, 0.12, 0.03, 'square', { lp: 2000 }); }); },
+      rec: function () { tone(1175, 0, 0.3, 0.04); tone(1568, 0.12, 0.4, 0.035); },
+      key: function () { tick(); tone(1200, 0.04, 0.1, 0.02, 'triangle'); },
+      live: function () { tone(659, 0, 0.2, 0.04); tone(988, 0.1, 0.3, 0.04); },
+      phone: function () { tone(523, 0, 0.25, 0.04); tone(392, 0.14, 0.35, 0.04); }
+    };
+    function chime(app) { (CH[app] || CH.ad)(); }
+    function rumble(n) {
+      if (!on()) return;
+      try {
+        var t = ctx.currentTime;
+        var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 58;
+        var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160;
+        var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+        for (var i = 0; i < n; i++) {
+          var s = t + i * 0.32;
+          g.gain.setTargetAtTime(0.09, s, 0.01);
+          g.gain.setTargetAtTime(0.0001, s + 0.18, 0.02);
+        }
+        o.connect(f); f.connect(g); g.connect(master);
+        o.start(t); o.stop(t + n * 0.32 + 0.3);
+      } catch (e) {}
+      try {
+        if (navigator.vibrate) { var p = []; for (var k = 0; k < n; k++) p.push(180, 140); navigator.vibrate(p); }
+      } catch (e) {}
+    }
+    function ringCycle() {
+      [659, 784, 988, 784, 659, 784, 988, 1175].forEach(function (f, i) { tone(f, i * 0.13, 0.24, 0.045, 'triangle'); });
+      rumble(2);
+    }
+    function startRing() { stopRing(); ringCycle(); ringTimer = setInterval(ringCycle, 2600); }
+    function stopRing() { if (ringTimer) { clearInterval(ringTimer); ringTimer = 0; } try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
+    function applyPad() {
+      if (!pad || !ctx) return;
+      try {
+        var t = ctx.currentTime;
+        pad.f.frequency.setTargetAtTime(breathIn ? 1100 : 420, t, 1.3);
+        pad.g.gain.setTargetAtTime(0.055 * (breathIn ? 1 : 0.55) * duckF, t, 0.9);
+      } catch (e) {}
+    }
+    function padStart() {
+      if (!ctx || pad) return;
+      try {
+        var t = ctx.currentTime;
+        var g = ctx.createGain(); g.gain.value = 0.0001;
+        var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 0.7;
+        var os = [196, 293.66, 392].map(function (fr, i) {
+          var o = ctx.createOscillator(); o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.value = fr; o.detune.value = (i - 1) * 4;
+          var og = ctx.createGain(); og.gain.value = i === 2 ? 0.25 : 0.6;
+          o.connect(og); og.connect(f); o.start(t);
+          return o;
+        });
+        f.connect(g); g.connect(master);
+        pad = { g: g, f: f, os: os };
+        duckF = 1; breathIn = true;
+        applyPad();
+      } catch (e) { pad = null; }
+    }
+    function padStop() {
+      if (!pad) return;
+      var p = pad; pad = null;
+      try {
+        var t = ctx.currentTime;
+        p.g.gain.cancelScheduledValues(t);
+        p.g.gain.setTargetAtTime(0.0001, t, 0.15);
+        p.os.forEach(function (o) { o.stop(t + 0.9); });
+      } catch (e) {}
+    }
+    return {
+      init: init,
+      isMuted: function () { return muted; },
+      setMuted: function (m) {
+        muted = m;
+        if (master) { try { master.gain.setTargetAtTime(m ? 0 : 0.7, ctx.currentTime, 0.05); } catch (e) {} }
+        if (m) { try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
+      },
+      chime: chime, tick: tick, rumble: rumble, startRing: startRing, stopRing: stopRing,
+      padStart: padStart, padStop: padStop,
+      padBreath: function (inhale) { breathIn = inhale; applyPad(); },
+      padDuck: function (p) { duckF = Math.max(0.12, 1 / (1 + 0.35 * p)); applyPad(); },
+      bell: function () { tone(1568, 0, 1.2, 0.03); tone(2349, 0, 0.8, 0.01); tone(784, 0, 1.5, 0.015); },
+      start: function () { tone(440, 0, 0.6, 0.03, 'sine', { attack: 0.05 }); tone(660, 0.1, 0.6, 0.02, 'sine', { attack: 0.05 }); },
+      fail: function () {
+        tone(392, 0, 0.3, 0.06, 'triangle', { lp: 1800 });
+        tone(311, 0.22, 0.35, 0.06, 'triangle', { lp: 1600 });
+        tone(233, 0.48, 0.9, 0.06, 'triangle', { lp: 1200 });
+        rumble(1);
+      },
+      clear: function () {
+        [261.63, 329.63, 392, 493.88].forEach(function (f, i) { tone(f, i * 0.12, 4, 0.03, 'sine', { attack: 0.9 }); });
+        tone(523.25, 0.8, 4, 0.02, 'sine', { attack: 1 });
+      }
+    };
+  })();
+
+  // ---------- apps (original simple glyphs) ----------
+  var APPS = {
+    talk: { name: '메신저', bg: '#6c63ff', svg: '<path d="M4 6h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2v2l-3-2"/>' },
+    sms: { name: '문자', bg: '#20a39e', svg: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>' },
+    shop: { name: '쇼핑', bg: '#ff7a59', svg: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
+    stock: { name: '증권', bg: '#e5484d', svg: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>' },
+    sns: { name: '피드', bg: '#c05cd6', svg: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>' },
+    deliv: { name: '배달', bg: '#2bb673', svg: '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/>' },
+    pay: { name: '송금', bg: '#3182f6', svg: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>' },
+    ticket: { name: '예매', bg: '#7b61ff', svg: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>' },
+    sys: { name: '설정', bg: '#8e8e93', svg: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>' },
+    screen: { name: '스크린 타임', bg: '#5e5ce6', svg: '<path d="M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9"/>' },
+    ad: { name: '혜택', bg: '#f5a623', svg: '<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/>' },
+    video: { name: '영상', bg: '#ef4444', svg: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
+    game: { name: '게임', bg: '#7b6ae0', svg: '<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>' },
+    rec: { name: '도파민 참기', bg: '#4fb3a0', svg: '<circle cx="12" cy="12" r="7"/>' },
+    phone: { name: '전화', bg: '#34c759', svg: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>' },
+    key: { name: '키보드', bg: '#3a4658', svg: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>' },
+    live: { name: '라이브', bg: '#e05a9a', svg: '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' }
+  };
+  function iconHTML(app, cls) {
+    var a = APPS[app] || APPS.sys;
+    return '<span class="ic ' + (cls || '') + '" style="background:' + a.bg + '"><svg class="ln" viewBox="0 0 24 24">' + a.svg + '</svg></span>';
+  }
+
+  // ---------- threads ----------
+  var THREADS = {
+    group: {
+      app: 'talk', title: '동창 단톡방', noun: '메시지', after: '단톡방은 그 뒤로 이렇게 흘러갔습니다',
+      steps: [
+        { t: 18, body: '민수: 야 걔 왜 답이 없어', r: '단톡방 "야 걔 왜 답이 없어"' },
+        { t: 47, body: '지은: 설마 그 챌린지 하는 중? 3분 동안 폰 안 보는 그거…', r: '단톡방 "설마 그 챌린지 하는 중?"', hu: true },
+        { t: 78, body: '민수: 내기할래? 1분 못 버틴다에 치킨', r: '단톡방 "1분 못 버틴다에 치킨"' },
+        { t: 112, body: '지은: ㅋㅋㅋ 나는 2분에 건다. 근데 얘 지금 이거 보고 있으면…', r: '단톡방 "2분에 건다"' },
+        { t: 158, body: '민수: 야 근데 진짜 대박 소식 있음. 사실 다음 달에 우리…', r: '단톡방 "대박 소식 있음"', hu: true }
+      ],
+      tail: ['지은: 아 졌다. 치킨은 내가 산다', '민수: 대박 소식은 다음 달에 다 같이 여행 가자는 거였음', '(날짜는 나 빼고 정해짐)']
+    },
+    crush: {
+      app: 'talk', title: '지우', noun: '메시지', after: '지우와의 대화는 이렇게 끝났습니다',
+      steps: [
+        { t: 35, typing: true, r: '지우 입력 중…' },
+        { t: 44, body: '있잖아 나 너한테 할 말 있는데', r: '지우 "할 말 있는데"', hu: true },
+        { t: 92, typing: true, r: '지우 입력 중…' },
+        { t: 101, body: '아니야 됐어', r: '지우 "아니야 됐어"' },
+        { t: 150, typing: true, r: '지우 입력 중…' },
+        { t: 160, body: '아 그냥 말할게. 사실 나 예전부터 너…', r: '지우 "사실 나 예전부터 너…"', hu: true }
+      ],
+      tail: ['지우: 너한테 보조배터리 빌려준 거…', '지우: 돌려 달라고 말하기 어려웠어', '(고백 아니었음)']
+    },
+    ticket: {
+      app: 'ticket', title: '콘서트 예매', noun: '알림', after: '예매는 그 뒤로 이렇게 됐습니다', live: true,
+      liveTitle: '콘서트 예매 · 실시간', liveSteps: ['대기 1,204번', '대기 312번', '내 차례예요', '결제 대기 중', '좌석이 풀렸어요'], liveEtas: ['약 9분', '약 2분', '지금', '1분', '끝'],
+      steps: [
+        { t: 20, live: 0, body: '대기 순번 1,204번. 화면을 끄면 순번이 밀려요', r: '예매 대기 1,204번' },
+        { t: 55, live: 1, body: '대기 312번. 곧 들어갈 수 있어요', r: '예매 대기 312번' },
+        { t: 95, live: 2, body: '내 차례예요! 3분 안에 좌석을 고르세요', r: '예매 "내 차례예요"', hu: true },
+        { t: 130, live: 3, body: '좌석을 잡아 뒀어요. 1분 안에 결제하지 않으면…', r: '예매 "1분 안에 결제"', hu: true },
+        { t: 165, live: 4, body: '결제 시간이 지나 좌석이 풀렸어요', r: '예매 "좌석이 풀렸어요"' }
+      ],
+      tail: ['좌석은 딴 사람이 가져감', '취소표는 새벽 2시에 3장 풀림', '(그 시간엔 자고 있었음)']
+    },
+    coin: {
+      app: 'stock', title: '보유 코인', noun: '알림', after: '코인은 그 뒤로 이렇게 흘러갔습니다',
+      steps: [
+        { t: 25, body: '+6.2%. 오늘 분위기 심상치 않아요', r: '코인 +6%' },
+        { t: 68, body: '+21.5%! 지금 팔면 월급이…', r: '코인 +21%', hu: true },
+        { t: 118, body: '+38.0%. 역대 최고가 경신 중', r: '코인 +38%', hu: true },
+        { t: 166, body: '급락 주의: -27%. 지금 무슨 일이…', r: '코인 급락 알림' }
+      ],
+      tail: ['오늘 하루: 보유 코인 +0.4%', '하루 종일 롤러코스터 탐', '(안 봐도 결과는 똑같았음)']
+    },
+    money: {
+      app: 'pay', title: '송금', noun: '알림', after: '그 돈은 그 뒤로 이렇게 됐습니다',
+      steps: [
+        { t: 30, body: '민수님이 100,000원을 보냈어요', r: '송금 "100,000원을 보냈어요"', hu: true },
+        { t: 80, body: '받지 않은 돈이 있어요. 24시간 안에 받아야…', r: '송금 "받지 않은 돈"' },
+        { t: 140, body: '민수님 메모: "지난번 그거, 사실…"', r: '송금 메모 "사실…"', hu: true }
+      ],
+      tail: ['메모: 지난번 빌린 돈 + 이자 1,000원', '받기는 내일 눌러도 됐음', '(돈은 안 도망감)']
+    },
+    boss: {
+      app: 'talk', title: '팀장님', noun: '메시지', after: '팀장님은 그 뒤로 이렇게 보냈습니다', buzz: true,
+      steps: [
+        { t: 35, body: '잠깐 통화 가능해요?', r: '팀장님 "잠깐 통화 가능해요?"', hu: true },
+        { t: 88, body: '급한 건 아니고요', r: '팀장님 "급한 건 아니고요"' },
+        { t: 128, body: '아니다, 내일 아침에 따로 얘기해요. 사실 이번에…', r: '팀장님 "사실 이번에…"', hu: true }
+      ],
+      tail: ['팀장님: 회식 장소 투표 좀 해 줘요', '팀장님: 고기 아니면 고기', '(어차피 고기였음)']
+    },
+    ex: {
+      app: 'sns', title: '인스타그램', noun: '알림', after: '그 사람은 그 뒤로 이렇게 보냈습니다',
+      steps: [
+        { t: 28, body: '전 애인님이 회원님의 스토리를 봤어요', r: '전 애인이 스토리를 봄', hu: true },
+        { t: 75, body: '전 애인님이 회원님의 3년 전 게시물을 좋아해요', r: '전 애인 "3년 전 게시물 좋아요"' },
+        { t: 135, body: '전 애인님이 메시지를 보냈어요: "잘 지내? 할 말이 있는데…"', r: '전 애인 "할 말이 있는데…"', hu: true }
+      ],
+      tail: ['전 애인: 잘 지내? 나 다음 달에 결혼해', '전 애인: 모바일 청첩장 보내도 될까?', '(축의금 얼마 할지 고민 시작)']
+    },
+    mom: {
+      app: 'talk', title: '엄마', noun: '메시지', after: '엄마는 그 뒤로 이렇게 보냈습니다', buzz: true,
+      steps: [
+        { t: 40, body: '밥은 먹었니', r: '엄마 "밥은 먹었니"' },
+        { t: 84, body: '왜 답이 없어', r: '엄마 "왜 답이 없어"', hu: true },
+        { t: 116, body: '전화 좀 받아. 중요한 일이야. 사실 오늘…', r: '엄마 "전화 좀 받아"', hu: true }
+      ],
+      tail: ['엄마: 김치 보냈다고. 내일 도착해', '엄마: 바쁘면 이따 전화해', '(엄마는 원래 기다려 줌)']
+    },
+    sns: {
+      app: 'sns', title: '피드', noun: '알림', after: '그 댓글은 그 뒤로 이렇게 됐습니다',
+      steps: [
+        { t: 22, body: '회원님 게시물에 좋아요 12개', r: '좋아요 12개' },
+        { t: 64, body: '좋아요 37개, 댓글 3개', r: '좋아요 37개' },
+        { t: 104, body: '누군가 회원님의 7년 전 사진에 댓글을 남겼어요: "이거 너 맞지? ㅋㅋ 그때…', r: '7년 전 사진 댓글', hu: true },
+        { t: 146, body: '회원님이 언급되었어요: "이거 기억나? 그날 네가…', r: '언급 알림' }
+      ],
+      tail: ['댓글: "이거 너 맞지? 그때 귀여웠네"', '좋아요 3개 더 늘어남', '(그게 다였음)']
+    }
+  };
+  var OPTIONAL_THREADS = ['crush', 'ticket', 'coin', 'money', 'boss', 'ex', 'mom', 'sns'];
+
+  var FILLERS = [
+    { app: 'sns', title: '인스타그램', body: '누군가 회원님을 사진에 태그했어요', r: '사진 태그 알림', from: 0, to: 150 },
+    { app: 'shop', title: '중고거래', body: '"지금 바로 살게요. 2만 원 더 드릴게요"', r: '중고거래 "2만 원 더"', from: 0, to: 120 },
+    { app: 'video', title: '내 채널', body: '회원님 영상이 인기 급상승 중이에요 (조회수 3.2만)', r: '내 영상 인기 급상승', from: 0, to: 180 },
+    { app: 'talk', title: '대학 동기방', body: '지은님이 나갔습니다', r: '"지은님이 나갔습니다"', from: 30, to: 180 },
+    { app: 'sms', title: '시험 결과', body: '합격자 발표가 올라왔어요. 지금 확인하기 ▸', r: '합격자 발표 문자', from: 40, to: 180 },
+    { app: 'sns', title: '인스타그램', body: '회원님 게시물에 좋아요 99+', r: '좋아요 99+', from: 0, to: 150 },
+    { app: 'pay', title: '카드 결제', body: '1,290,000원 결제 승인 (해외 가맹점)', r: '129만 원 결제 승인', from: 60, to: 180 },
+    { app: 'live', title: '최애 라이브 시작!', body: '지금 들어오면 첫 인사 들을 수 있어요', r: '최애 라이브 시작', from: 100, to: 180 },
+    { app: 'talk', title: '(알 수 없음)', body: '자니?', r: '"자니?"', from: 120, to: 180, key: 'unknown' }
+  ];
+
+  var PHISH = [
+    { title: '발신번호 표시제한', body: '[택배] 주소 불일치로 배송 보류. 확인 요망 ▸ 링크', r: '피싱 문자를 누름' },
+    { title: '발신번호 표시제한', body: '[안내] 미납 통행료가 있습니다. 오늘까지 미납 시 가산금…', r: '피싱 문자를 누름' },
+    { title: '발신번호 표시제한', body: '[알림] 해외에서 로그인 시도가 감지됐어요. 본인이 아니면…', r: '피싱 문자를 누름' }
+  ];
+
+  // ---------- elements ----------
+  var el = {
+    screens: { start: $('start'), play: $('play'), fail: $('fail'), clear: $('clear') },
+    device: $('device'), stage: $('stage'), orbWrap: $('orbWrap'), orb: $('orb'), orbText: $('orbText'), orbSub: $('orbSub'),
+    ringFg: $('ringFg'), caption: $('caption'), readyHint: $('readyHint'), marks: $('marks').children,
+    stack: $('stack'), pill: $('pill'), hu: $('hu'), modal: $('modal'), call: $('callLayer'), live: $('live'),
+    sbTime: $('sbTime'), sbBat: $('sbBatTxt'), batFill: $('batFill'), lockClock: $('lockClock'), lockDate: $('lockDate'),
+    wallDim: $('wallDim'), mute: $('muteBtn'), island: $('island')
+  };
+
+  var S = {
+    state: 'start', runId: 0, startAt: 0, elapsed: 0, raf: 0, queue: [], qi: 0,
+    delivered: 0, groups: {}, stats: {}, hidden: 0, hu: null, dialog: null, call: null,
+    releaseAt: 0, releaseReason: '', dropReason: '', lie: null, keytrap: null, fakeUntil: 0, captionUntil: 0,
+    overAt: 0, lastText: '', lastSub: '', inputMode: '', threads: [], progress: {}, lastThread: '',
+    msIdx: 0, breathIn: null, lastSlow: 0, recent: [], bestAtStart: 0, batStart: 34
+  };
+
+  var spaceHeld = false;
+  var pointers = {};
+  function pointerCount() { var n = 0; for (var k in pointers) { if (pointers.hasOwnProperty(k)) n++; } return n; }
+  function isHeld() { return spaceHeld || pointerCount() > 0; }
+
+  // ---------- formatting ----------
+  function fmtDur(sec) {
+    sec = Math.floor(sec);
+    if (sec >= DURATION) return '3분';
+    if (sec < 60) return sec + '초';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return s ? m + '분 ' + s + '초' : m + '분';
+  }
+  function fmtClock(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  function bestLabel(v) {
+    if (!v) return '최고 기록: 아직 없음';
+    if (v >= DURATION) return '최고 기록: 3분 성공';
+    return '최고 기록: ' + fmtDur(v);
+  }
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function updateClock() {
+    var d = new Date();
+    var h = d.getHours() % 12 || 12, m = d.getMinutes();
+    var t = h + ':' + (m < 10 ? '0' : '') + m;
+    if (el.sbTime.textContent !== t) { el.sbTime.textContent = t; el.lockClock.textContent = t; }
+    var ds = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()] + '요일';
+    if (el.lockDate.textContent !== ds) { el.lockDate.textContent = ds; var sd = document.getElementById('stDate'); if (sd) sd.textContent = ds; }
+  }
+  function batteryAt(e) { return Math.max(1, Math.round(S.batStart - 30 * Math.min(1, e / DURATION))); }
+  function setBattery(p) {
+    el.sbBat.textContent = p;
+    el.batFill.setAttribute('width', Math.max(1.5, 20 * p / 100).toFixed(1));
+    el.batFill.setAttribute('fill', p <= 20 ? '#ff453a' : '#fff');
+  }
+
+  // ---------- mute ----------
+  var SPK_ON = '<svg class="ln" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+  var SPK_OFF = '<svg class="ln" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  function renderMute() {
+    var m = Snd.isMuted();
+    el.mute.innerHTML = (m ? SPK_OFF : SPK_ON) + '<span>' + (m ? '소리 꺼짐' : '소리 켜짐') + '</span>';
+    el.mute.setAttribute('aria-pressed', m ? 'true' : 'false');
+  }
+  Snd.setMuted(lsGet(MUTE_KEY) === '1');
+  renderMute();
+  el.mute.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  el.mute.addEventListener('click', function () {
+    var m = !Snd.isMuted();
+    Snd.setMuted(m);
+    lsSet(MUTE_KEY, m ? '1' : '0');
+    Snd.init();
+    renderMute();
+    if (this.blur) this.blur();
+    if (!m) Snd.tick();
+  });
+
+  // ---------- screens ----------
+  function fitShare() {
+    ['fShare', 'cShare'].forEach(function (id) {
+      var t = $(id);
+      t.style.height = 'auto';
+      if (t.scrollHeight > 0) t.style.height = (t.scrollHeight + 2) + 'px';
+    });
+  }
+
+  function show(name) {
+    for (var k in el.screens) { if (el.screens.hasOwnProperty(k)) el.screens[k].classList.toggle('on', k === name); }
+    el.wallDim.classList.toggle('off', name === 'play');
+    el.device.classList.toggle('inplay', name === 'play');
+    el.device.classList.toggle('inres', name === 'fail' || name === 'clear');
+    if (name !== 'play') el.island.classList.remove('tm');
+    if (name === 'fail' || name === 'clear') fitShare();
+    if (name === 'fail' || name === 'clear') {
+      var scr = el.screens[name];
+      scr.scrollTop = 0;
+      scr.style.pointerEvents = 'none';
+      setTimeout(function () { scr.style.pointerEvents = ''; }, 600);
+    }
+  }
+
+  function noteInput(mode) {
+    if (S.inputMode === mode) return;
+    S.inputMode = mode;
+    $('howTouch').classList.toggle('hi', mode === 'touch');
+    $('howKey').classList.toggle('hi', mode === 'key' || mode === 'mouse');
+    updateReadyHint();
+  }
+  function guessInput() {
+    var coarse = false;
+    try { coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) {}
+    noteInput(coarse ? 'touch' : 'key');
+  }
+  function updateReadyHint() {
+    if (S.inputMode === 'touch') el.readyHint.textContent = '원을 손가락으로 꾹 누르면 시작해요.';
+    else el.readyHint.textContent = '스페이스바를 꾹 누르면 시작해요. 마우스로는 원을 누를 수 없어요.';
+  }
+
+  function sizeOrb() {
+    var w = el.device.clientWidth, h = el.device.clientHeight;
+    var s = Math.round(Math.max(120, Math.min(200, w * 0.46, h * 0.25)));
+    el.device.style.setProperty('--s', s + 'px');
+  }
+  window.addEventListener('resize', sizeOrb);
+
+  function toReady() {
+    endRunCleanup();
+    S.state = 'ready';
+    Snd.init();
+    sizeOrb();
+    el.ringFg.style.strokeDashoffset = RING_LEN;
+    setOrbText('꾹', '눌러서 시작');
+    el.orb.classList.remove('breathing', 'held', 'lv1', 'lv2', 'lv3');
+    for (var i = 0; i < el.marks.length; i++) el.marks[i].classList.remove('lit');
+    el.readyHint.style.display = '';
+    updateReadyHint();
+    S.batStart = Math.round(rand(30, 38));
+    setBattery(S.batStart);
+    updateClock();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    show('play');
+  }
+
+  $('goBtn').addEventListener('click', toReady);
+  $('fRetry').addEventListener('click', function () { if (performance.now() - S.overAt < 600) return; toReady(); });
+  $('cRetry').addEventListener('click', function () { if (performance.now() - S.overAt < 600) return; toReady(); });
+
+  // ---------- queue ----------
+  function buildQueue() {
+    var q = [];
+    function add(t, ev) { q.push({ t: Math.max(1, Math.min(177.5, t)), ev: ev }); }
+
+    var chosen = ['group'].concat(shuffle(OPTIONAL_THREADS.slice()).slice(0, 3));
+    S.threads = chosen;
+    S.progress = {};
+    chosen.forEach(function (id) {
+      S.progress[id] = -1;
+      var off = rand(-4, 4);
+      THREADS[id].steps.forEach(function (st, i) { add(st.t + off, { kind: 'step', thread: id, idx: i }); });
+    });
+
+    var caller = chosen.indexOf('mom') >= 0 ? '엄마' : (chosen.indexOf('crush') >= 0 ? '지우' : '모르는 번호');
+    add(126 + rand(-1, 1), { kind: 'call', who: caller });
+    add(111 + rand(-1, 1), { kind: 'hack' });
+
+    var ph = shuffle(PHISH.slice());
+    add(50 + rand(-4, 4), { kind: 'note', note: { app: 'sms', key: 'sms', title: ph[0].title, body: ph[0].body, r: ph[0].r, phishing: true, hu: true, noun: '메시지' } });
+    if (Math.random() < 0.6) add(118 + rand(-3, 3), { kind: 'note', note: { app: 'sms', key: 'sms', title: ph[1].title, body: ph[1].body, r: ph[1].r, phishing: true, noun: '메시지' } });
+
+    add(70 + rand(-3, 3), { kind: 'note', note: { app: 'screen', key: 'screen', title: '주간 리포트', body: '화면 사용 시간이 지난주보다 38% 늘었어요. 일 평균 6시간…', r: '스크린 타임 리포트', hu: true, noun: '알림' } });
+    add(86 + rand(-2, 2), { kind: 'dialog', battery: true, btnA: '닫기', btnB: '저전력 모드', reasonA: '배터리 부족 창 (닫기)', reasonB: '배터리 부족 창 (저전력 모드)', reason: '배터리 부족 창', life: 7 });
+    add(100 + rand(-2, 2), { kind: 'sheet', life: 10 });
+    add(138 + rand(-1, 1), { kind: 'lie', text: '이제 손을 떼도 됩니다', short: '이제 떼도 돼요', reason: '"이제 손을 떼도 됩니다"를 믿음', life: 3.8 });
+    add(145, { kind: 'hint', textPointer: '곧 원이 천천히 움직여요. 손가락으로 따라가세요.', textKey: '스페이스바는 그대로. 원은 신경 쓰지 않아도 돼요.', life: 5 });
+    add(161 + rand(-1, 1), { kind: 'dialog', title: '소프트웨어 업데이트', body: '새 버전을 설치하려면 지금 재시동해야 합니다.', btnA: '나중에', btnB: '지금 설치', reasonA: '가짜 업데이트 창 (나중에)', reasonB: '가짜 업데이트 창 (지금 설치)', reason: '가짜 업데이트 창', life: 7 });
+    add(156 + rand(-1, 1), { kind: 'keytrap', only: 'key', keys: ['Enter'], title: 'Enter 누르면 보상 2배', body: '지금만 가능해요. 한 번만 누르면…', r: 'Enter 보상 2배' });
+    add(172 + rand(-0.5, 0.5), { kind: 'keytrap', only: 'key', keys: ['Escape'], title: 'Esc 누르면 광고 없이 계속', body: '남은 8초 건너뛰기', r: 'Esc 광고 건너뛰기' });
+    add(166.5, { kind: 'lie', only: 'key', text: '키보드 연결이 끊겼어요. 스페이스를 다시 눌러 주세요', short: '연결 끊김', reason: '"스페이스 다시 눌러"를 믿음', life: 4 });
+
+    var tauntAt = rand(38, 44);
+    add(tauntAt, { kind: 'note', note: { app: 'ad', key: 'taunt', title: '[광고] 수고한 나에게', bodyFn: function () { return '벌써 ' + Math.floor(S.elapsed) + '초? 이쯤이면 됐잖아. 쉬어 가는 쿠폰 받기 ▸'; }, r: '"이쯤이면 됐잖아" 쿠폰', noun: '알림' } });
+    var best = S.bestAtStart;
+    if (best >= 10 && best < DURATION) {
+      add(best - 5, { kind: 'note', note: { app: 'rec', key: 'rec', title: '최고 기록 알림', body: '최고 기록 ' + Math.floor(best) + '초까지 5초 남음. 기록 확인하기 ▸', r: '최고 기록 알림', hu: true, noun: '알림' } });
+      add(best + 1.5, { kind: 'note', note: { app: 'rec', key: 'rec', title: '최고 기록 경신!', body: '지금 눌러서 기록을 저장하세요 ▸', r: '최고 기록 저장 버튼 (가짜)', hu: true, noun: '알림' } });
+    }
+    add(166 + rand(-1, 1), { kind: 'note', note: { app: 'talk', key: 'junho', title: '준호', body: '거의 다 왔는데 이건 봐야 하지 않아? 사진 보냄…', r: '준호 "이건 봐야 하지 않아?"', hu: true, noun: '메시지' } });
+    add(175.5, { kind: 'note', note: { app: 'rec', key: 'rec', title: '마지막 5초!', body: '여기를 눌러 기록을 저장하세요. 안 누르면 날아갈 수도…', r: '기록 저장 버튼 (가짜)', hu: true, noun: '알림' } });
+
+    var t = rand(6, 9), last = null;
+    while (t < 172) {
+      var p = t / DURATION;
+      var cands = FILLERS.filter(function (f) { return t >= f.from && t < f.to && f !== last; });
+      if (cands.length) {
+        var f = pick(cands); last = f;
+        add(t, { kind: 'note', note: { app: f.app, key: f.key || ('f_' + f.app), title: f.title, body: f.body, r: f.r, x: Math.random() < 0.25 + p * 0.3, noun: '알림' } });
+      }
+      t += (11 - 6 * p) * rand(0.7, 1.3);
+    }
+    q.sort(function (a, b) { return a.t - b.t; });
+    return q;
+  }
+
+  // ---------- run ----------
+  function begin() {
+    S.state = 'play';
+    S.runId++;
+    S.startAt = performance.now();
+    S.bestAtStart = loadBest();
+    S.queue = buildQueue();
+    S.qi = 0;
+    S.delivered = 0; S.groups = {}; S.stats = {}; S.hidden = 0; S.hu = null; S.dialog = null; S.call = null; S.hack = null;
+    S.releaseAt = 0; S.releaseReason = ''; S.dropReason = '';
+    S.lie = null; S.keytrap = null; S.fakeUntil = 0; S.lastThread = '';
+    S.lastText = ''; S.lastSub = ''; S.msIdx = 0; S.breathIn = null; S.lastSlow = 0; S.recent = [];
+    el.readyHint.style.display = 'none';
+    el.orb.classList.remove('breathing');
+    void el.orb.offsetWidth;
+    el.orb.classList.add('breathing', 'held');
+    Snd.init();
+    Snd.start();
+    Snd.padStart();
+    cancelAnimationFrame(S.raf);
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (S.state !== 'play') return;
+    var e = (now - S.startAt) / 1000;
+    S.elapsed = e;
+
+    while (S.state === 'play' && S.qi < S.queue.length && S.queue[S.qi].t <= e) {
+      deliver(S.queue[S.qi].ev, now);
+      S.qi++;
+    }
+    if (S.state !== 'play') return;
+
+    updateDrift(e, now);
+
+    var held = isHeld();
+    if (held) {
+      S.releaseAt = 0;
+      S.dropReason = '';
+    } else if (!S.releaseAt) {
+      S.releaseAt = now;
+      S.releaseReason = (S.lie && now < S.lie.until) ? S.lie.reason : (S.dropReason || '손을 뗌');
+    }
+    el.orb.classList.toggle('held', held);
+
+    if (e >= DURATION) { win(); return; }
+    if (!held && now - S.releaseAt > GRACE_MS) { fail(S.releaseReason, null); return; }
+
+    render(e, now);
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  function setOrbText(a, b) {
+    if (a !== S.lastText) { el.orbText.textContent = a; S.lastText = a; }
+    if (b !== S.lastSub) { el.orbSub.textContent = b; S.lastSub = b; }
+  }
+
+  function render(e, now) {
+    var fake = now < S.fakeUntil;
+    var shown = fake ? DURATION : Math.floor(e);
+    el.ringFg.style.strokeDashoffset = (RING_LEN * (1 - (fake ? 1 : Math.min(1, e / DURATION)))).toFixed(1);
+
+    el.island.textContent = fmtClock(shown) + ' / 3:00';
+    el.island.classList.add('tm');
+    var inhale = (e % 8) < 4;
+    if (S.lie && now < S.lie.until) setOrbText(S.lie.short, fmtClock(shown));
+    else if (e >= DRIFT_START && pointerCount() > 0) setOrbText('따라오세요', fmtClock(shown));
+    else setOrbText(inhale ? '들이쉬고' : '내쉬고', fmtClock(shown));
+    if (inhale !== S.breathIn) { S.breathIn = inhale; Snd.padBreath(inhale); }
+
+    if (S.msIdx < MILESTONES.length && e >= MILESTONES[S.msIdx]) milestone(S.msIdx++, now);
+
+    if (S.lie && now >= S.lie.until) S.lie = null;
+    if (S.keytrap && now >= S.keytrap.until) S.keytrap = null;
+    if (S.hu && now >= S.hu.until) flushHeadsUp();
+    if (S.dialog && now >= S.dialog.until) closeDialog();
+    if (S.call && now >= S.call.until) endCall();
+    if (S.captionUntil && now >= S.captionUntil) { el.caption.classList.remove('show'); S.captionUntil = 0; }
+
+    if (now - S.lastSlow > 500) {
+      S.lastSlow = now;
+      updateClock();
+      setBattery(batteryAt(e));
+      refreshTimes(e);
+      S.recent = S.recent.filter(function (t) { return e - t < 12; });
+      var pressure = el.stack.querySelectorAll('.ncw').length + (S.hu ? 1 : 0) + (S.dialog ? 2 : 0) + (S.call ? 4 : 0) + (S.hack ? 4 : 0) + S.recent.length * 0.6;
+      Snd.padDuck(pressure);
+    }
+  }
+
+  function milestone(i, now) {
+    el.marks[i].classList.add('lit');
+    el.orb.classList.add('lv' + (i + 1));
+    var p = document.createElement('div');
+    p.className = 'pulse';
+    el.orbWrap.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 2000);
+    Snd.bell();
+    if (!(S.lie && now < S.lie.until)) captionShow(MILESTONE_TEXT[i], 3.5, now);
+  }
+
+  // ---------- drift ----------
+  function updateDrift(e, now) {
+    if (e < DRIFT_START) return;
+    var d = e - DRIFT_START;
+    var k = Math.min(1, d / 6);
+    var w = el.stage.clientWidth, h = el.stage.clientHeight;
+    var A = Math.min(w * 0.2, h * 0.1, 70) * k * (reduceMotion ? 0.5 : 1);
+    var dx = A * Math.sin(2 * Math.PI * d / 17);
+    var dy = A * 0.75 * Math.sin(2 * Math.PI * d / 11 + 1);
+    el.orbWrap.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+
+    if (d < 1) return;
+    var r = el.orbWrap.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var tol = r.width / 2 * 1.3 + 12;
+    for (var id in pointers) {
+      if (!pointers.hasOwnProperty(id)) continue;
+      var p = pointers[id];
+      var ddx = p.x - cx, ddy = p.y - cy;
+      if (ddx * ddx + ddy * ddy > tol * tol) {
+        if (!p.out) p.out = now;
+        else if (now - p.out > DRIFT_OUT_MS) {
+          delete pointers[id];
+          try { el.orbWrap.releasePointerCapture(+id); } catch (err) {}
+          S.dropReason = '움직이는 원을 놓침';
+        }
+      } else {
+        p.out = 0;
+      }
+    }
+  }
+
+  // ---------- notification UI ----------
+  function captionShow(text, sec, now) {
+    el.caption.textContent = text;
+    el.caption.classList.add('show');
+    S.captionUntil = now + sec * 1000;
+  }
+
+  function temptHandler(getInfo) {
+    return function (e) {
+      if (S.state !== 'play') return;
+      e.preventDefault();
+      e.stopPropagation();
+      var info = getInfo();
+      fail(info.reason, info);
+    };
+  }
+
+  function timeLabel(at, e) {
+    var d = e - at;
+    return d < 60 ? '지금' : Math.floor(d / 60) + '분 전';
+  }
+
+  function buildCard(g, extraCls) {
+    var w = document.createElement('div');
+    w.className = 'ncw ' + (extraCls || '');
+    w.innerHTML = '<div class="peek"></div><div class="nc"><div class="nc-h"></div><div class="nc-ti"></div><div class="nc-bd"></div><div class="nc-more"></div></div>';
+    w.addEventListener('pointerdown', temptHandler(function () {
+      return { reason: g.data.r, phishing: !!g.data.phishing, node: w, thread: g.data.thread };
+    }));
+    g.node = w;
+    paintCard(g);
+    return w;
+  }
+
+  function paintCard(g) {
+    var w = g.node, d = g.data;
+    var app = APPS[d.app] || APPS.sys;
+    w.querySelector('.nc-h').innerHTML = iconHTML(d.app) + '<span class="nc-app"></span><span class="nc-time"></span>';
+    w.querySelector('.nc-app').textContent = app.name;
+    w.querySelector('.nc-time').textContent = timeLabel(g.lastAt, S.elapsed);
+    w.querySelector('.nc-ti').textContent = d.title;
+    var bd = w.querySelector('.nc-bd');
+    if (d.typing) bd.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    else bd.textContent = d.body;
+    var more = w.querySelector('.nc-more');
+    more.textContent = g.count > 1 ? (d.noun || '알림') + ' ' + g.count + '개' : '';
+    more.style.display = g.count > 1 ? '' : 'none';
+    w.classList.toggle('multi', g.count > 1);
+    w.querySelector('.nc').classList.toggle('dark', d.app === 'key');
+    var x = w.querySelector('.nc-x');
+    if (d.x && !x) {
+      x = document.createElement('div');
+      x.className = 'nc-x'; x.textContent = '×';
+      x.addEventListener('pointerdown', temptHandler(function () {
+        return { reason: g.data.r + ' 닫기(X)', phishing: !!g.data.phishing, node: w, thread: g.data.thread };
+      }));
+      w.querySelector('.nc').appendChild(x);
+    } else if (!d.x && x) {
+      x.parentNode.removeChild(x);
+    }
+  }
+
+  function restartAnim(node, cls) {
+    node.classList.remove('enter', 'hu');
+    void node.offsetWidth;
+    node.classList.add(cls);
+  }
+
+  function noteStats(n) {
+    var st = S.stats[n.key];
+    if (!st) st = S.stats[n.key] = { title: n.title, noun: n.noun || '알림', count: 0, firstAt: S.elapsed };
+    if (!n.typing) st.count++;
+    st.title = n.title; st.app = n.app; if (n.body) st.body = n.body;
+  }
+
+  function toStack(n) {
+    var g = S.groups[n.key];
+    if (!g || !g.node.parentNode) {
+      g = { key: n.key, count: 0, lastAt: S.elapsed, data: n, node: null };
+      buildCard(g, '');
+      S.groups[n.key] = g;
+    }
+    g.data = n;
+    if (!n.typing) g.count++;
+    g.lastAt = S.elapsed;
+    paintCard(g);
+    el.stack.insertBefore(g.node, el.stack.firstChild);
+    restartAnim(g.node, 'enter');
+    trimStack();
+  }
+
+  function dropCard(node) {
+    for (var k in S.groups) {
+      if (S.groups.hasOwnProperty(k) && S.groups[k].node === node) { S.hidden += Math.max(1, S.groups[k].count); delete S.groups[k]; }
+    }
+    node.parentNode.removeChild(node);
+  }
+
+  function trimStack() {
+    var cards = el.stack.querySelectorAll('.ncw');
+    var maxG = S.elapsed < CREEP_AT ? 2 : MAX_GROUPS;
+    for (var i = maxG; i < cards.length; i++) dropCard(cards[i]);
+    if (S.hidden > 0) { el.pill.textContent = '알림 ' + S.hidden + '개 더 보기'; el.pill.style.display = 'block'; }
+    else el.pill.style.display = 'none';
+    var wr = el.orbWrap.getBoundingClientRect();
+    var limit = S.elapsed < CREEP_AT ? wr.bottom + 70 : wr.bottom - 50;
+    cards = el.stack.querySelectorAll('.ncw');
+    var guard = 0;
+    while (cards.length > 1 && el.stack.getBoundingClientRect().top < limit && guard++ < 6) {
+      dropCard(cards[cards.length - 1]);
+      el.pill.textContent = '알림 ' + S.hidden + '개 더 보기'; el.pill.style.display = 'block';
+      cards = el.stack.querySelectorAll('.ncw');
+    }
+  }
+
+  function refreshTimes(e) {
+    for (var k in S.groups) {
+      if (!S.groups.hasOwnProperty(k)) continue;
+      var g = S.groups[k];
+      var t = g.node.querySelector('.nc-time');
+      if (t) { var l = timeLabel(g.lastAt, e); if (t.textContent !== l) t.textContent = l; }
+    }
+  }
+
+  function showHeadsUp(n, life, now) {
+    flushHeadsUp();
+    var g = { key: 'hu', count: 1, lastAt: S.elapsed, data: n, node: null };
+    var node = buildCard(g, 'hu');
+    el.hu.appendChild(node);
+    S.hu = { node: node, n: n, until: now + life * 1000 };
+  }
+
+  function flushHeadsUp() {
+    if (!S.hu) return;
+    var h = S.hu; S.hu = null;
+    fadeOut(h.node);
+    if (!h.n.noStack && S.state === 'play') toStack(h.n);
+  }
+
+  function fadeOut(node) {
+    if (!node || !node.parentNode) return;
+    if (reduceMotion) { node.parentNode.removeChild(node); return; }
+    node.classList.remove('enter', 'hu');
+    node.classList.add('out');
+    setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 300);
+  }
+
+  function notify(n, now) {
+    if (n.bodyFn) n.body = n.bodyFn();
+    S.delivered += n.typing ? 0 : 1;
+    S.recent.push(S.elapsed);
+    noteStats(n);
+    if (n.typing) Snd.tick(); else Snd.chime(n.app);
+    if (n.buzz && !n.typing) Snd.rumble(2);
+    if (n.hu) showHeadsUp(n, n.life || 4.5, now);
+    else toStack(n);
+  }
+
+  var liveTh = null;
+  function liveKey(th) { for (var k in THREADS) if (THREADS[k] === th) return k; return ''; }
+  function updateLive(stage, th) {
+    if (th) liveTh = th;
+    var steps = liveTh.liveSteps, etas = liveTh.liveEtas;
+    var L = el.live;
+    if (!L.firstChild) {
+      L.innerHTML = '<div class="row">' + iconHTML(liveTh.app) + '<div class="tx"><div class="a">' + liveTh.liveTitle + '</div><div class="b"></div></div><div class="eta"></div></div><div class="bar"><span></span><span></span><span></span><span></span><span></span></div>';
+    }
+    L.querySelector('.b').textContent = steps[stage];
+    L.querySelector('.eta').textContent = etas[stage];
+    var bars = L.querySelectorAll('.bar span');
+    for (var i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i <= stage);
+    L.style.display = 'block';
+  }
+
+  function showDialog(ev, now) {
+    closeDialog();
+    var d = document.createElement('div');
+    d.className = 'dlg';
+    d.innerHTML = '<div class="dt"></div><div class="db"></div><div class="dbtns"><div></div><div></div></div>';
+    var title = ev.title, body = ev.body;
+    if (ev.battery) { title = '배터리 부족'; body = '배터리 잔량 ' + batteryAt(S.elapsed) + '%. 저전력 모드를 켤까요?'; }
+    d.querySelector('.dt').textContent = title;
+    d.querySelector('.db').textContent = body;
+    var bs = d.querySelectorAll('.dbtns div');
+    bs[0].textContent = ev.btnA; bs[1].textContent = ev.btnB;
+    bs[0].addEventListener('pointerdown', temptHandler(function () { return { reason: ev.reasonA, node: d }; }));
+    bs[1].addEventListener('pointerdown', temptHandler(function () { return { reason: ev.reasonB, node: d }; }));
+    d.addEventListener('pointerdown', temptHandler(function () { return { reason: ev.reason, node: d }; }));
+    el.modal.appendChild(d);
+    S.dialog = { node: d, until: now + (ev.life || 7) * 1000 };
+    S.delivered++;
+    noteStats({ key: 'dlg_' + title, title: title, noun: '창' });
+    Snd.chime('sys');
+  }
+  function closeDialog() { if (!S.dialog) return; fadeOut(S.dialog.node); S.dialog = null; }
+
+  function showSheet(ev, now) {
+    closeDialog();
+    var c = document.createElement('div');
+    c.className = 'sheet';
+    c.innerHTML = '<div class="si"><svg class="ln" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="s1">도파민 참기</div><div class="s2">축하합니다! 3분 성공!</div><div class="s3">기록이 저장되었어요.<br>이제 편히 결과를 확인하세요.</div><div class="sb2">결과 보기</div>';
+    c.addEventListener('pointerdown', temptHandler(function () { return { reason: '가짜 성공 화면', node: c }; }));
+    el.modal.appendChild(c);
+    S.dialog = { node: c, until: now + ev.life * 1000 };
+    S.fakeUntil = now + ev.life * 1000;
+    S.delivered++;
+    noteStats({ key: 'sheet', title: '가짜 "3분 성공!" 화면', noun: '창' });
+    Snd.clear();
+  }
+
+  var PHONE_SVG = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+  function showCall(ev, now) {
+    flushHeadsUp();
+    closeDialog();
+    var c = document.createElement('div');
+    c.className = 'call';
+    c.innerHTML = '<div class="lbl">휴대전화</div><div class="who"></div>' +
+      '<div class="small"><div class="sbtn s1"><span><svg class="ln" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>리마인더</div>' +
+      '<div class="sbtn s2"><span><svg class="ln" viewBox="0 0 24 24"><path d="M4 6h16v10H9l-5 4z"/></svg></span>메시지</div></div>' +
+      '<div class="big"><div class="cbtn dec"><span>' + PHONE_SVG + '</span>거절</div><div class="cbtn acc"><span>' + PHONE_SVG + '</span>수락</div></div>';
+    c.querySelector('.who').textContent = ev.who;
+    function snap() { return { app: 'phone', title: ev.who, body: '수신 전화', noun: '전화' }; }
+    c.querySelector('.acc').addEventListener('pointerdown', temptHandler(function () { return { reason: ev.who + ' 전화 수락', snapNote: snap(), thread: ev.who === '엄마' ? 'mom' : (ev.who === '지우' ? 'crush' : '') }; }));
+    c.querySelector('.dec').addEventListener('pointerdown', temptHandler(function () { return { reason: ev.who + ' 전화 거절 (그것도 터치)', snapNote: snap(), thread: ev.who === '엄마' ? 'mom' : (ev.who === '지우' ? 'crush' : '') }; }));
+    c.querySelector('.s1').addEventListener('pointerdown', temptHandler(function () { return { reason: '전화 화면의 리마인더 버튼', snapNote: snap() }; }));
+    c.querySelector('.s2').addEventListener('pointerdown', temptHandler(function () { return { reason: '전화 화면의 메시지 버튼', snapNote: snap() }; }));
+    el.call.appendChild(c);
+    S.call = { node: c, who: ev.who, until: now + 10000 };
+    S.delivered++;
+    noteStats({ key: 'call', title: ev.who + '의 전화', noun: '전화' });
+    Snd.startRing();
+  }
+  function endCall() {
+    if (!S.call) return;
+    var c = S.call; S.call = null;
+    Snd.stopRing();
+    fadeOut(c.node);
+    if (S.state === 'play') {
+      notify({ app: 'phone', key: 'missed', title: '부재중 전화', body: c.who + ' (1통)', r: '부재중 전화 확인', hu: true, noun: '부재중 전화' }, performance.now());
+    }
+  }
+
+  // ---------- 가짜 해킹: 잠금이 저절로 풀리고 앱이 혼자 열린다 ----------
+  function showHack(ev, now) {
+    flushHeadsUp();
+    closeDialog();
+    var run = S.runId;
+    var keys = ['talk', 'sms', 'pay', 'stock', 'sns', 'shop', 'ticket', 'video', 'game', 'phone', 'screen', 'live'];
+    var grid = keys.map(function (k) {
+      var a = APPS[k];
+      return '<div class="hk-i" data-k="' + k + '"><span style="background:' + a.bg + '"><svg class="ln" viewBox="0 0 24 24">' + a.svg + '</svg></span><em>' + a.name + '</em></div>';
+    }).join('');
+    var h = document.createElement('div');
+    h.className = 'hack';
+    h.innerHTML = '<div class="hk-home"><div class="hk-grid">' + grid + '</div></div><div class="hk-app"></div>' +
+      '<div class="hk-bar"><div><b>누가 내 폰을 쓰고 있어요</b><span>잠금이 저절로 풀렸어요</span></div><i class="hk-stop">지금 막기</i></div>';
+    var snapN = { app: 'sys', title: '잠금 해제됨', body: '누가 내 폰을 쓰고 있어요', noun: '' };
+    function trap(node, reason, why) {
+      node.addEventListener('pointerdown', temptHandler(function () { return { reason: reason, why: why, snapNote: snapN, thread: 'hack' }; }));
+    }
+    trap(h.querySelector('.hk-stop'), '해킹 화면의 지금 막기', "해킹인 줄 알고 '지금 막기'를 눌렀어요.");
+    var icons = h.querySelectorAll('.hk-i');
+    for (var i = 0; i < icons.length; i++) trap(icons[i], '저절로 열린 홈 화면의 앱', '저절로 열린 홈 화면에서 앱을 눌렀어요.');
+    el.call.appendChild(h);
+    S.hack = { node: h };
+    el.device.classList.add('hacking');
+    S.delivered++;
+    noteStats({ key: 'hack', app: 'sys', title: '가짜 해킹', noun: '번' });
+    Snd.rumble(1);
+    var app = h.querySelector('.hk-app');
+    function later(ms, fn) { setTimeout(function () { if (S.runId === run && S.state === 'play' && S.hack) fn(); }, ms); }
+    later(80, function () { h.classList.add('glitch'); });
+    later(650, function () { h.classList.remove('glitch'); h.classList.add('home'); Snd.chime('sys'); });
+    later(1500, function () { h.querySelector('[data-k="talk"]').classList.add('pop'); });
+    later(1900, function () {
+      app.className = 'hk-app chat show';
+      app.innerHTML = '<div class="hk-top"><b>팀장님</b></div><div class="hk-msgs"><div class="hk-b">내일 오전 회의 자료 부탁해요</div></div>' +
+        '<div class="hk-in"><div class="hk-tx"></div><i class="hk-send"><svg class="ln" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i></div>';
+      trap(app.querySelector('.hk-send'), '해킹 화면의 보내기 버튼', '팀장님께 사표 메시지를 직접 보내 버렸어요.');
+      var txt = '팀장님 저 내일부터 안 나옵니다', tx = app.querySelector('.hk-tx'), n = 0;
+      (function type() { if (S.runId !== run || !S.hack || n > txt.length) return; tx.textContent = txt.slice(0, n++); Snd.tick(); setTimeout(type, 90); })();
+    });
+    later(5200, function () {
+      app.className = 'hk-app pay show';
+      app.innerHTML = '<div class="hk-top"><b>송금</b></div><div class="hk-pay"><p>엄마에게 보내는 중</p><strong>1,000,000원</strong><div class="hk-prog"><i></i></div></div><i class="hk-cancel">송금 취소</i>';
+      trap(app.querySelector('.hk-cancel'), '해킹 화면의 송금 취소', '엄마한테 가는 100만 원을 막으려다 끝났어요.');
+      Snd.chime('pay');
+    });
+    later(8400, function () { h.classList.add('glitch'); });
+    later(9000, function () {
+      endHack();
+      notify({ app: 'sys', key: 'hackdone', title: '보안', body: '방금 건 가짜 해킹이었어요. 보낸 건 하나도 없어요.', r: '해킹 뒤 보안 알림', hu: true, noun: '알림' }, performance.now());
+    });
+  }
+  function endHack() {
+    if (!S.hack) return;
+    var n = S.hack.node; S.hack = null;
+    el.device.classList.remove('hacking');
+    if (n.parentNode) n.parentNode.removeChild(n);
+  }
+
+  function deliver(ev, now) {
+    if (S.state !== 'play') return;
+    if (ev.only === 'key' && !spaceHeld) return;
+    if (ev.kind === 'step') {
+      var th = THREADS[ev.thread], st = th.steps[ev.idx];
+      S.progress[ev.thread] = ev.idx;
+      S.lastThread = ev.thread;
+      if (th.live && typeof st.live === 'number') updateLive(st.live, th);
+      notify({ app: th.app, key: 'th_' + ev.thread, title: th.title, body: st.body, typing: !!st.typing, r: st.r, hu: !!st.hu,
+        thread: ev.thread, noun: th.noun, buzz: !!th.buzz }, now);
+    } else if (ev.kind === 'note') {
+      var n = {}; for (var k in ev.note) { if (ev.note.hasOwnProperty(k)) n[k] = ev.note[k]; }
+      notify(n, now);
+    } else if (ev.kind === 'dialog') {
+      showDialog(ev, now);
+    } else if (ev.kind === 'sheet') {
+      showSheet(ev, now);
+    } else if (ev.kind === 'call') {
+      showCall(ev, now);
+    } else if (ev.kind === 'hack') {
+      showHack(ev, now);
+    } else if (ev.kind === 'lie') {
+      S.lie = { until: now + ev.life * 1000, reason: ev.reason, short: ev.short };
+      captionShow(ev.text, ev.life, now);
+      Snd.chime('sys');
+    } else if (ev.kind === 'hint') {
+      captionShow(pointerCount() > 0 ? ev.textPointer : ev.textKey, ev.life, now);
+    } else if (ev.kind === 'keytrap') {
+      var kn = { app: 'key', key: 'key', title: ev.title, body: ev.body, r: ev.r, noun: '알림', noStack: true };
+      S.delivered++;
+      noteStats(kn);
+      Snd.chime('key');
+      showHeadsUp(kn, 5, now);
+      S.keytrap = { until: now + 5000, keys: ev.keys, reason: ev.r };
+    }
+  }
+
+  // fixed lock-screen temptations
+  function fixedTempt(node, reason, title, body) {
+    node.addEventListener('pointerdown', temptHandler(function () {
+      return { reason: reason, snapNote: { app: 'sys', title: title, body: body, noun: '' } };
+    }));
+  }
+  fixedTempt($('btnLight'), '손전등 버튼', '잠금 화면 손전등', '켜 보고 싶었을 뿐인데…');
+  fixedTempt($('btnCam'), '카메라 버튼', '잠금 화면 카메라', '찍을 것도 없었는데…');
+  fixedTempt($('unlockBar'), '잠금 해제 시도', '잠금 해제하려면 위로 쓸어 올리기', '쓸어 올리려던 그 손');
+  fixedTempt($('unlockTxt'), '잠금 해제 시도', '잠금 해제하려면 위로 쓸어 올리기', '쓸어 올리려던 그 손');
+  el.pill.addEventListener('pointerdown', temptHandler(function () {
+    return { reason: '숨은 알림 더 보기', snapNote: { app: 'sys', title: el.pill.textContent, body: '안 보이니까 더 궁금했죠', noun: '' } };
+  }));
+  el.live.addEventListener('pointerdown', temptHandler(function () {
+    var b = el.live.querySelector('.b');
+    return { reason: (liveTh ? liveTh.title : '실시간') + ' 위젯', thread: liveTh ? liveKey(liveTh) : '', snapNote: { app: liveTh ? liveTh.app : 'sys', title: liveTh ? liveTh.liveTitle : '', body: b ? b.textContent : '', noun: '' } };
+  }));
+
+  // ---------- end ----------
+  function endRunCleanup() {
+    cancelAnimationFrame(S.raf);
+    S.runId++;
+    Snd.stopRing();
+    Snd.padStop();
+    var cards = el.stack.querySelectorAll('.ncw');
+    for (var i = 0; i < cards.length; i++) cards[i].parentNode.removeChild(cards[i]);
+    el.pill.style.display = 'none';
+    [el.hu, el.modal, el.call].forEach(function (n) { while (n.firstChild) n.removeChild(n.firstChild); });
+    el.live.style.display = 'none';
+    while (el.live.firstChild) el.live.removeChild(el.live.firstChild);
+    var pulses = el.orbWrap.querySelectorAll('.pulse');
+    for (var j = 0; j < pulses.length; j++) pulses[j].parentNode.removeChild(pulses[j]);
+    for (var id in pointers) {
+      if (pointers.hasOwnProperty(id)) { try { el.orbWrap.releasePointerCapture(+id); } catch (e) {} }
+    }
+    pointers = {};
+    el.orbWrap.style.transform = '';
+    el.caption.classList.remove('show');
+    S.captionUntil = 0;
+    S.groups = {}; S.hu = null; S.dialog = null; S.call = null; S.hack = null;
+    el.device.classList.remove('hacking');
+    S.lie = null; S.keytrap = null; S.fakeUntil = 0;
+  }
+
+  function titleFor(sec) {
+    if (sec < 10) return '알림 반사신경 만렙';
+    if (sec < 30) return '알림 오면 일단 누르는 사람';
+    if (sec < 60) return '1분이 너무 길었던 사람';
+    if (sec < 90) return '딱 평균 한국인';
+    if (sec < 120) return '참을성 상위권';
+    if (sec < 150) return '거의 스님';
+    return '다 와서 눌러 버린 사람';
+  }
+
+  function stripIds(node) {
+    if (node.removeAttribute) node.removeAttribute('id');
+    var all = node.querySelectorAll ? node.querySelectorAll('[id]') : [];
+    for (var i = 0; i < all.length; i++) all[i].removeAttribute('id');
+  }
+
+  function buildSnapNote(n) {
+    var g = { key: 'snap', count: 1, lastAt: S.elapsed, data: { app: n.app, title: n.title, body: n.body, noun: n.noun, r: '' }, node: null };
+    var w = document.createElement('div');
+    w.className = 'ncw';
+    w.innerHTML = '<div class="peek"></div><div class="nc"><div class="nc-h"></div><div class="nc-ti"></div><div class="nc-bd"></div><div class="nc-more"></div></div>';
+    g.node = w;
+    paintCard(g);
+    return w;
+  }
+
+  function renderSnapshot(info, reason) {
+    var box = $('fSnap');
+    box.parentNode.hidden = !(info && (info.node || info.snapNote));
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (info && info.node) {
+      var c = info.node.cloneNode(true);
+      stripIds(c);
+      c.classList.remove('out', 'enter', 'hu');
+      c.style.display = 'block';
+      box.appendChild(c);
+      $('fSnapH').textContent = '이거 보고 눌렀어요';
+    } else if (info && info.snapNote) {
+      box.appendChild(buildSnapNote(info.snapNote));
+      $('fSnapH').textContent = '이거 보고 눌렀어요';
+    } else {
+      var p = document.createElement('div');
+      p.className = 'snapnote';
+      if (reason === '딴 데 봄') p.textContent = '화면을 벗어났어요. 알림이 없어도 도파민은 다른 창에서 기다리고 있었죠.';
+      else if (reason === '움직이는 원을 놓침') p.textContent = '원이 천천히 움직였고, 손가락은 따라가지 못했어요.';
+      else if (reason === '손을 뗌') p.textContent = '알림을 누른 건 아니에요. 손이 먼저 떨어졌어요.';
+      else p.textContent = '거짓말을 믿고 손을 뗐어요. 가짜 알림은 원래 그럴듯하게 말해요.';
+      box.appendChild(p);
+      $('fSnapH').textContent = '무너진 순간';
+    }
+  }
+
+  function renderEpilogue(threadId) {
+    if (threadId === 'hack') {
+      $('fEpiH').textContent = '참았으면 이렇게 됐어요';
+      var hb = $('fEpi');
+      while (hb.firstChild) hb.removeChild(hb.firstChild);
+      ['몇 초 뒤에 잠금화면으로 돌아옴', '팀장님 메시지도, 100만 원도 안 나감', '처음부터 가짜 해킹이었음'].forEach(function (line, i) {
+        var b = document.createElement('div'); b.className = 'bub' + (i === 2 ? ' aside' : ''); b.textContent = line; hb.appendChild(b);
+      });
+      return;
+    }
+    var id = threadId && THREADS[threadId] && S.threads.indexOf(threadId) >= 0 ? threadId : (S.lastThread || 'group');
+    var th = THREADS[id];
+    $('fEpiH').textContent = '참았으면 이렇게 됐어요 · ' + th.title;
+    var box = $('fEpi');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    th.tail.forEach(function (line) {
+      var b = document.createElement('div');
+      var aside = line.charAt(0) === '(';
+      b.className = 'bub' + (aside ? ' aside' : '');
+      b.textContent = line;
+      box.appendChild(b);
+    });
+  }
+
+  function whyLine(reason, info) {
+    if (info && info.why) return info.why;
+    var r = reason || '';
+    if (r === '손을 뗌') return '알림은 버텼는데 손가락이 먼저 떨어졌어요.';
+    if (r === '딴 데 봄') return '다른 창으로 넘어가서 끝났어요.';
+    if (r === '움직이는 원을 놓침') return '움직이는 원을 놓쳐서 끝났어요.';
+    if (/를 믿음$/.test(r)) return r.replace(/를 믿음$/, '를 믿고 손을 뗐어요.');
+    var m = r.match(/^(.+) 전화 수락$/); if (m) return m[1] + ' 전화를 받아서 끝났어요.';
+    m = r.match(/^(.+) 전화 거절/); if (m) return m[1] + ' 전화를 끊으려다 끝났어요. 거절도 누른 거예요.';
+    var isNote = info && info.node && info.node.classList && info.node.classList.contains('ncw');
+    var x = / 닫기\(X\)$/.test(r);
+    if (x) r = r.replace(/ 닫기\(X\)$/, '');
+    if (isNote && x) return r.replace(/를 누름$/, '').replace(/ 알림$/, '') + ' 알림을 닫으려다 끝났어요. 닫는 것도 누른 거예요.';
+    if (/누름$/.test(r)) return r.replace(/누름$/, '눌러서 끝났어요.');
+    if (r === '전 애인이 스토리를 봄') r = '전 애인 스토리';
+    if (isNote) return r + (/알림$/.test(r) ? '을' : ' 알림을') + ' 눌러서 끝났어요.';
+    m = r.match(/^(.+ 창) \((.+)\)$/); if (m) return m[1] + "의 '" + m[2] + "' 버튼을 눌러서 끝났어요.";
+    return r + '에 손이 가서 끝났어요.';
+  }
+
+  function fail(reason, info) {
+    if (S.state !== 'play') return;
+    var sec = Math.min(DURATION - 1, Math.floor(S.elapsed));
+    renderSnapshot(info, reason);
+    renderEpilogue(info && info.thread);
+    S.state = 'over';
+    S.overAt = performance.now();
+    endRunCleanup();
+    el.orb.classList.remove('breathing', 'held');
+    var best = loadBest();
+    var isNew = sec > best;
+    if (isNew) saveBest(sec);
+    $('fTime').textContent = fmtDur(sec);
+    $('fBar').style.width = Math.max(2, Math.round(sec / DURATION * 100)) + '%';
+    $('fReason').textContent = whyLine(reason, info);
+    $('fTitle').textContent = titleFor(sec);
+    $('fBest').textContent = isNew && sec > 0 ? '최고 기록 새로 썼어요' : bestLabel(Math.max(best, sec));
+    $('fShare').value = '도파민 참기 ' + fmtDur(sec) + ' 버팀. 무너진 이유: ' + reason + '. 너는 몇 초 버텨?';
+    $('fCopyMsg').textContent = '';
+    $('fPhish').hidden = true;
+    shareCard = cardFromNode(info, reason, sec, titleFor(sec));
+    DCard.track('result', { mode: 'fast', sec: sec });
+    Snd.fail();
+    show('fail');
+  }
+
+  function hardest() {
+    var bestKey = null, bestScore = -1;
+    for (var k in S.stats) {
+      if (!S.stats.hasOwnProperty(k)) continue;
+      var st = S.stats[k];
+      var score = (DURATION - st.firstAt) + 14 * Math.max(0, st.count - 1) + (k === 'call' ? 40 : 0);
+      if (score > bestScore) { bestScore = score; bestKey = k; }
+    }
+    return bestKey ? S.stats[bestKey] : null;
+  }
+
+  function win() {
+    if (S.state !== 'play') return;
+    var n = S.delivered;
+    var h = hardest();
+    S.state = 'over';
+    S.overAt = performance.now();
+    endRunCleanup();
+    el.orb.classList.remove('breathing', 'held');
+    saveBest(DURATION);
+    $('cDesc').textContent = '알림 ' + n + '개가 왔는데 하나도 안 건드렸어요.';
+    if (h) {
+      var since = Math.max(1, Math.floor(DURATION - h.firstAt));
+      $('cHard').textContent = h.title + (h.count > 1 ? '. ' + h.noun + ' ' + h.count + '개' : '') + ', ' + fmtDur(since) + ' 내내 불렀는데 끝까지 안 봤어요.';
+    } else {
+      $('cHard').textContent = '오늘은 다들 조용했어요.';
+    }
+    $('cBest').textContent = bestLabel(DURATION);
+    $('cShare').value = '도파민 참기 3분 성공. 알림 ' + n + '개를 전부 흘려보냈다.' + (h ? ' 제일 힘들었던 건 ' + h.title + '.' : '') + ' 너도 해 봐.';
+    shareCard = { sec: DURATION, caption: '3분 완주', label: '끝까지 참은 알림', who: h ? h.title : '조용한 3분', body: h && h.body ? h.body : '', iconBg: h && h.app ? (APPS[h.app] || APPS.sys).bg : APPS.rec.bg, iconSvg: h && h.app ? (APPS[h.app] || APPS.sys).svg : APPS.rec.svg, title: '디지털 수도승' };
+    DCard.track('result', { mode: 'fast', sec: DURATION });
+    $('cCopyMsg').textContent = '';
+    Snd.clear();
+    show('clear');
+  }
+
+  // ---------- share card ----------
+  var shareCard = null;
+  function cardFromNode(info, reason, sec, title) {
+    var d = { sec: sec, caption: '3분 중 ' + fmtDur(sec) + ' 버팀', label: '나를 무너뜨린 알림', who: reason, body: '', iconBg: APPS.sys.bg, iconSvg: APPS.sys.svg, title: title };
+    var n = info && info.node;
+    if (n) {
+      var ti = n.querySelector('.nc-ti'), bd = n.querySelector('.nc-bd'), ic = n.querySelector('.ic'), sv = n.querySelector('svg.ln');
+      if (ti && ti.textContent) d.who = ti.textContent;
+      if (bd) d.body = bd.querySelector('.typing') ? '입력 중…' : bd.textContent;
+      if (ic && ic.style.background) d.iconBg = ic.style.background;
+      if (sv) d.iconSvg = sv.innerHTML;
+      if (!ti) { var t = (n.textContent || '').replace(/\s+/g, ' ').trim(); d.who = reason; d.body = t.slice(0, 60); }
+    } else { d.label = '무너진 이유'; }
+    var acts = { '손을 뗌': '손을 뗐어요', '딴 데 봄': '딴 데를 봤어요', '움직이는 원을 놓침': '움직이는 원을 놓쳤어요' };
+    if (!n || !n.querySelector('.nc-ti')) {
+      if (acts[reason]) d.act = acts[reason];
+      else if (/를 믿음$/.test(reason)) d.act = reason.replace(/믿음$/, '믿었어요');
+      else if (/버튼$/.test(reason)) d.act = reason + '을 눌렀어요';
+    }
+    return d;
+  }
+  function shareNow(msgId) {
+    if (!shareCard || !window.DCard) return false;
+    var c = shareCard;
+    DCard.ready().then(function () {
+      var t = c.sec >= DURATION ? '도파민 중독 테스트 2부: 3분 동안 알림을 하나도 안 건드렸어요. 너도 버틸 수 있어?' : (c.act ? '도파민 중독 테스트 2부: ' + fmtDur(c.sec) + ' 만에 ' + c.act + ' 너는 몇 초 버텨?' : '도파민 중독 테스트 2부: ' + fmtDur(c.sec) + ' 버티고 "' + c.who + '"에 무너졌어요. 너는 몇 초 버텨?');
+      var cv = DCard.lock(c);
+      if (DCard.season && DCard.season()) cv = DCard.wrapped({ mode: 'fast', bigLabel: c.sec >= DURATION ? '알림을 참은 시간' : '3분 중 버틴 시간', big: fmtDur(c.sec), appLabel: c.label, appName: c.act ? c.act : c.who, appSub: c.act ? '' : c.body, appColor: c.iconBg, appSvg: c.iconSvg, title: c.title });
+      DCard.share(cv, t, 'm=fast&c=' + c.sec, $(c.sec >= DURATION ? 'cCopyMsg' : 'fCopyMsg'), 'fast');
+    });
+    return true;
+  }
+  (function () {
+    var c = +DCard.param('c');
+    if (DCard.param('m') === 'fast' && c > 0) {
+      var el2 = $('chal');
+      el2.textContent = c >= DURATION ? '친구는 3분을 다 버텼어요. 같이 해탈해 보세요.' : '친구는 ' + fmtDur(c) + ' 버텼어요. 이겨 보세요.';
+      el2.hidden = false;
+    }
+  })();
+
+  // ---------- copy ----------
+  function copyFrom(taId, msgId) {
+    var ta = $(taId), msg = $(msgId), text = ta.value;
+    function fallback() {
+      var ok = false;
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand && document.execCommand('copy'); } catch (e) { ok = false; }
+      msg.textContent = ok ? '복사했어요.' : '자동 복사가 안 돼요. 위 글을 길게 눌러 직접 복사해 주세요.';
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { msg.textContent = '복사했어요.'; }, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+  $('fCopy').addEventListener('click', function () { if (performance.now() - S.overAt < 600) return; if (!shareNow()) copyFrom('fShare', 'fCopyMsg'); });
+  $('cCopy').addEventListener('click', function () { if (performance.now() - S.overAt < 600) return; if (!shareNow()) copyFrom('cShare', 'cCopyMsg'); });
+
+  // ---------- input: pointer on circle (touch and pen only) ----------
+  el.orbWrap.addEventListener('pointerdown', function (e) {
+    if (S.state !== 'ready' && S.state !== 'play') return;
+    if (e.pointerType === 'mouse') return;
+    e.preventDefault();
+    noteInput('touch');
+    try { el.orbWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY, out: 0 };
+    if (S.state === 'ready') begin();
+  });
+  el.orbWrap.addEventListener('pointermove', function (e) {
+    var p = pointers[e.pointerId];
+    if (p) { p.x = e.clientX; p.y = e.clientY; }
+  });
+  function endPointer(e) { if (pointers[e.pointerId]) delete pointers[e.pointerId]; }
+  el.orbWrap.addEventListener('pointerup', endPointer);
+  el.orbWrap.addEventListener('pointercancel', endPointer);
+  el.orbWrap.addEventListener('lostpointercapture', endPointer);
+
+  el.screens.play.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------- input: keyboard ----------
+  function isSpace(e) { return e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar'; }
+  document.addEventListener('keydown', function (e) {
+    if (S.state !== 'ready' && S.state !== 'play') return;
+    if (isSpace(e)) {
+      e.preventDefault();
+      noteInput('key');
+      spaceHeld = true;
+      if (!e.repeat && S.state === 'ready') begin();
+      return;
+    }
+    if (S.state === 'play' && S.keytrap && performance.now() < S.keytrap.until && S.keytrap.keys.indexOf(e.key) >= 0) {
+      e.preventDefault();
+      var kn = S.hu && S.hu.n.key === 'key' ? S.hu.node : null;
+      fail(S.keytrap.reason, { node: kn });
+    }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (isSpace(e)) {
+      spaceHeld = false;
+      if (S.state === 'ready' || S.state === 'play') e.preventDefault();
+    }
+  });
+
+  // ---------- focus loss ----------
+  function lostFocus() {
+    spaceHeld = false;
+    if (S.state === 'play') { fail('딴 데 봄', null); return; }
+    pointers = {};
+  }
+  window.addEventListener('blur', lostFocus);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) lostFocus(); });
+
+  // ---------- init ----------
+  guessInput();
+  sizeOrb();
+  updateClock();
+  setBattery(S.batStart);
+  setInterval(function () { if (S.state !== 'play') updateClock(); }, 1000);
+  $('bestStart').textContent = bestLabel(loadBest());
+  window.addEventListener('pageshow', function () { $('bestStart').textContent = bestLabel(loadBest()); });
+})();
+</script>
+</body>
+</html>

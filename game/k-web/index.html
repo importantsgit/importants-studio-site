@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1d21">
+<title>K-웹 지옥 — 증명서 한 장 떼기</title>
+<meta name="description" content="팝업 공지, 보안 프로그램 설치, 휴대폰 본인인증, 공동인증서, 인쇄까지. 증명서 한 장을 떼는 데 몇 분이 걸리는지 직접 겪어 봐요.">
+<meta property="og:title" content="증명서 한 장, 몇 분 만에 떼세요?">
+<meta property="og:description" content="팝업 6개, 보안 프로그램 5개, 공동인증서까지. 한국 웹사이트에서 증명서 떼기를 그대로 겪어 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://importants-app.com/game/k-web/">
+<link rel="canonical" href="https://importants-app.com/game/k-web/">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YR3RMTS5JD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YR3RMTS5JD");</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#d9dce1;color:#333;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",Dotum,"돋움",sans-serif;font-size:13px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#1a4fa0}
+
+/* 작은 시계(사이트 바깥, 화면 구석) */
+#hud{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:300;display:flex;align-items:center;gap:6px;background:rgba(27,29,33,.82);color:#fff;border-radius:16px;padding:5px 10px;font:600 12px/1.2 -apple-system,"Apple SD Gothic Neo",sans-serif;pointer-events:none}
+#hud #hTime{font-family:Menlo,Consolas,monospace;font-size:13px;font-weight:700}
+#hud #hStage{color:#b9bec7;font-weight:500}
+#hud .pen{color:#ff8a80;font-family:Menlo,monospace;opacity:0;transition:opacity .3s}
+#hud .pen.on{opacity:1}
+@media (min-width:1200px){#hud{right:auto;left:calc(50% + 532px);bottom:22px;flex-direction:column;align-items:flex-start;gap:2px;background:none;color:#4a4f57;padding:0}#hud #hStage{color:#6b7078}}
+
+/* 브라우저 창 */
+#win{max-width:1040px;margin:0 auto;background:#fff;min-height:100%;display:flex;flex-direction:column}
+.tabs{display:flex;align-items:flex-end;height:34px;background:#dee1e6;padding:0 8px;gap:2px}
+.tabs .tab{height:28px;background:#fff;border-radius:8px 8px 0 0;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:#333;max-width:240px;white-space:nowrap;overflow:hidden}
+.tabs .tab i{width:14px;height:14px;border-radius:2px;background:#1a4fa0;flex:none}
+.tabs .tab.off{background:none;color:#5f6368}
+.addr{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-bottom:1px solid #dadce0}
+.addr .nav{color:#5f6368;font-size:16px;width:22px;text-align:center}
+.addr .bar{flex:1;height:30px;border-radius:15px;background:#f1f3f4;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#202124;overflow:hidden;white-space:nowrap}
+.addr .bar small{color:#5f6368;font-size:13px}
+#page{flex:1;display:flex;flex-direction:column}
+
+/* 사이트 */
+.util{display:flex;justify-content:flex-end;gap:10px;padding:6px 14px;font-size:11px;color:#666;border-bottom:1px solid #e5e5e5}
+.util span+span:before{content:"|";color:#ccc;margin-right:10px}
+.logo{display:flex;align-items:center;gap:10px;padding:14px 14px 12px}
+.logo .em{width:40px;height:40px;flex:none;display:block}
+.logo small{display:block;font-size:12px;color:#555;letter-spacing:-.2px;line-height:1.2}
+.logo b{display:block;font-size:20px;color:#111;letter-spacing:-.8px;line-height:1.25}
+.gnb{display:flex;background:#1a4fa0;overflow-x:auto}
+.gnb span{flex:1;min-width:84px;text-align:center;color:#fff;font-weight:700;font-size:14px;padding:11px 6px;white-space:nowrap}
+.gnb span.on{background:#123b7a}
+.notice{display:flex;align-items:center;border-bottom:1px solid #ddd;background:#f7f7f7;height:30px;overflow:hidden}
+.notice .lb{position:relative;z-index:1;flex:none;background:#555;color:#fff;font-size:11px;font-weight:700;padding:0 10px;height:30px;line-height:30px}
+.notice .tr{white-space:nowrap;font-size:12px;color:#444;padding-left:100%;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+.crumb{font-size:11px;color:#777;padding:10px 14px 0}
+.steps{display:flex;margin:10px 14px 0;border:1px solid #c9c9c9}
+.steps div{flex:1;text-align:center;font-size:12px;padding:8px 2px;background:#f4f4f4;color:#888;border-left:1px solid #c9c9c9}
+.steps div:first-child{border-left:0}
+.steps div.on{background:#1a4fa0;color:#fff;font-weight:700}
+.steps div.done{background:#e8eef8;color:#1a4fa0}
+#stage{padding:16px 14px 30px;flex:1}
+#foot{border-top:1px solid #ddd;background:#f4f4f4;color:#777;font-size:11px;padding:14px;line-height:1.7}
+
+.ttl{font-size:19px;color:#111;padding-bottom:10px;border-bottom:2px solid #333;margin-bottom:14px;letter-spacing:-.5px}
+.sub{font-size:14px;color:#111;margin:18px 0 8px;padding-left:9px;border-left:3px solid #1a4fa0;line-height:1.2}
+.box{border:1px solid #d5d5d5;background:#f8f8f8;padding:12px 14px;margin-bottom:12px;color:#444}
+.err{border:1px solid #e3b4b4;background:#fdf3f3;color:#c0392b;padding:12px 14px;margin-bottom:12px}
+.warn{color:#d0021b;font-size:12px;min-height:0}
+.ok{color:#1a7f37}
+.muted{color:#888;font-size:12px}
+.tb{width:100%;border-collapse:collapse;border-top:2px solid #333;font-size:13px}
+.tb th{background:#f4f4f4;font-weight:700;color:#333;border-bottom:1px solid #d5d5d5;padding:9px 8px;text-align:center}
+.tb td{border-bottom:1px solid #e1e1e1;padding:9px 8px;vertical-align:middle}
+.tb th.l,.tb td.l{text-align:left}
+.btn{display:inline-block;border:1px solid #b5b5b5;background:#fff;color:#333;padding:0 12px;height:30px;font-size:13px;border-radius:0}
+.btn:disabled{color:#aaa;border-color:#ddd;background:#f6f6f6;cursor:default}
+.btn.pri{background:#1a4fa0;border-color:#1a4fa0;color:#fff}
+.btn.pri:disabled{background:#9db3d6;border-color:#9db3d6;color:#fff}
+.btn.big{display:block;width:100%;max-width:340px;height:46px;font-size:15px;font-weight:700;margin:18px auto 0}
+.btn.sm{height:26px;font-size:12px;padding:0 8px}
+.fld{border:1px solid #b5b5b5;height:32px;padding:0 8px;width:100%;max-width:260px;background:#f7f7f7;font-size:14px}
+.fld.live{background:#fff}
+.pg{height:6px;background:#e5e5e5;margin-top:6px}.pg i{display:block;height:100%;width:0;background:#1a4fa0}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* 시작 */
+.mission{border:1px solid #d5d5d5;padding:16px}
+.mission h3{font-size:15px;color:#111;margin-bottom:6px}
+.mission ul{margin:12px 0 0 18px;color:#444}
+.mission ul li{margin:3px 0}
+.best{margin-top:12px;color:#1a4fa0;font-weight:700}
+
+/* 1단계 팝업 */
+.popzone{position:relative;min-height:560px}
+.pop{position:absolute;width:300px;max-width:calc(100% - 8px);background:#fff;border:1px solid #888;box-shadow:2px 3px 8px rgba(0,0,0,.25)}
+.pop .ph{display:flex;align-items:center;gap:6px;background:#1a4fa0;color:#fff;font-weight:700;font-size:13px;padding:7px 9px}
+.pop .ph span{flex:1}
+.pop.red .ph{background:#b8281e}
+.pop.ev .ph{background:#0e7a5f}
+.pop .pb{padding:12px;font-size:13px;color:#333}
+.pop .pf{display:flex;align-items:center;justify-content:space-between;background:#2e2e2e;color:#ddd;font-size:11px;padding:6px 9px}
+.pop .pf a{color:#ddd;text-decoration:none}
+.pop .pf label{display:flex;align-items:center;gap:4px}
+.pop .x{background:none;border:0;color:#fff;font-size:15px;width:22px;height:22px;line-height:20px}
+.pop .x.tiny{font-size:9px;width:14px;height:14px;line-height:12px}
+.pop .scr{max-height:120px;overflow:auto;border:1px solid #ddd;padding:8px;margin-top:6px;font-size:12px;line-height:1.7}
+.mainpg{opacity:.97}
+.mainpg .quick{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #333}
+.mainpg .quick div{border:1px solid #e1e1e1;border-top:0;padding:12px 6px;text-align:center;font-size:12px;color:#444}
+
+/* 2단계 */
+.os{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;font-size:12px;color:#555}
+.os span{border:1px solid #ddd;padding:3px 8px;background:#fafafa}
+.ins-hd{text-align:center;padding:14px 0 6px}
+.ins-hd svg{width:44px;height:50px}
+.ins-hd p{font-size:15px;color:#222;margin-top:8px;letter-spacing:-.3px}
+.ins-hd small{display:block;color:#666;font-size:12px;margin-top:2px}
+.lm{display:flex;justify-content:center;gap:14px;margin:14px 0 6px}
+.lm button{width:120px;border:0;background:none;padding:0;color:#333;font-size:12px}
+.lm button i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 6px;background:#0d5aa7;opacity:.55}
+.lm button.on i{opacity:1}
+.lm button.on{font-weight:700;color:#0d5aa7}
+.lm svg{width:34px;height:34px}
+.btn.allins{display:block;margin:10px auto 14px;width:100%;max-width:340px;height:44px;font-size:15px;font-weight:700;background:#0d5aa7;border-color:#0d5aa7;color:#fff}
+.btn.allins:disabled{background:#8aa9cc;border-color:#8aa9cc}
+.tb.ins th,.tb.ins td{font-size:12px;padding:8px 5px}
+.tb.ins .req{color:#c0392b;font-weight:700}
+.tb.ins .vd{display:block;color:#888;font-size:11px;margin-top:2px}
+@media (max-width:640px){.tb.ins .hm{display:none}}
+
+/* 3단계 */
+.carriers{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #c9c9c9}
+.carriers label{display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 4px;border-left:1px solid #c9c9c9;font-size:13px;cursor:pointer}
+.carriers label:first-child{border-left:0}
+.carriers label.sel{background:#1a4fa0;color:#fff}
+.carriers input{display:none}
+.consent{border:1px solid #c9c9c9}
+.consent label{display:flex;align-items:center;gap:7px;padding:9px 10px;border-top:1px solid #eee;font-size:13px;cursor:pointer}
+.consent label.all{border-top:0;background:#f4f4f4;font-weight:700}
+.consent .v{font-size:11px;color:#888;border:1px solid #ccc;padding:0 5px}
+.tag-req{color:#1a4fa0;font-size:12px}.tag-opt{color:#999;font-size:12px}
+.coderow{display:flex;align-items:center;gap:10px}
+.coderow .fld{max-width:160px}
+.tm{color:#d0021b;font-weight:700;font-family:Menlo,Consolas,monospace}
+
+/* 4단계 공동인증서 창 — 실제 인증서 창 결(파란 제목줄·회색 바탕·작은 굴림) */
+.cw{max-width:440px;margin:0 auto;border:1px solid #1d4a92;box-shadow:0 4px 18px rgba(0,0,0,.28);background:#efefef;font-family:Gulim,"굴림",Dotum,"돋움","Apple SD Gothic Neo",sans-serif;font-size:11px;color:#222}
+.cw .wh{display:flex;justify-content:space-between;align-items:center;background:#20509f;color:#fff;font-size:13px;padding:7px 8px 7px 10px}
+.cw .wh i{width:18px;height:18px;border-radius:50%;background:#fff;color:#20509f;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.cw .wb{padding:8px 9px 10px}
+.ctabs{display:flex;gap:1px;border-bottom:1px solid #8ea6cf;margin-bottom:-1px;position:relative}
+.ctabs span{border:1px solid #a9a9a9;border-bottom:0;background:#e2e2e2;padding:2px 7px;color:#333;white-space:nowrap}
+.ctabs span.on{background:#fff;border-color:#8ea6cf;color:#1d4a92;position:relative;top:1px}
+.cpane{border:1px solid #8ea6cf;background:#fff;padding:8px}
+.gbox{border:1px solid #bdbdbd;padding:9px 6px 6px;position:relative;margin-top:6px}
+.gbox>b{position:absolute;top:-7px;left:7px;background:#fff;padding:0 3px;font-weight:400;color:#333}
+.locs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.locs button{border:1px solid transparent;background:none;padding:3px 0 2px;font-size:11px;color:#222;line-height:1.3}
+.locs button svg{display:block;width:34px;height:26px;margin:0 auto 2px}
+.locs button.on{border-color:#5f8fd6;background:#dfeafa}
+.clist{border:1px solid #9a9a9a;height:96px;overflow:auto;margin-top:8px;background:#fff}
+.clist table{width:100%;border-collapse:collapse;font-size:11px}
+.clist th{background:linear-gradient(#fff,#e9e9e9);background:#ececec;border-right:1px solid #cfcfcf;border-bottom:1px solid #b9b9b9;font-weight:700;padding:3px 2px;text-align:center}
+.clist td{padding:3px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.clist tr.sel td{background:#6a9bdd;color:#fff}
+.clist td .ci{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:3px;background:#2f8f46;border:1px solid #1d5f2d}
+.cmgr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.cmgr .gbox{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.cbtn{border:1px solid #9c9c9c;background:#f4f4f4;height:22px;font-size:11px;color:#222;display:flex;align-items:center;gap:4px;padding:0 6px;border-radius:2px}
+.cbtn:active{background:#e0e0e0}
+.cbtn em{font-style:normal;width:12px;text-align:center;color:#555}
+.pwrow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}
+.pwrow span{width:62px;flex:none}
+.pwrow .fld{max-width:none;flex:1;height:22px;background:#fff;border:1px solid #7f9db9;font-family:Menlo,monospace;letter-spacing:3px;display:flex;align-items:center;font-size:12px;padding:0 5px}
+.cw .muted{font-size:11px;color:#666}
+.kp{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#5b6573;padding:6px;border-radius:2px}
+.kp button{height:32px;background:#f7f7f7;border:1px solid #3e4651;border-radius:3px;font-size:14px;font-family:Menlo,monospace;color:#222}
+.kp button.blank{background:#8b95a3}
+.kp-ft{display:flex;gap:3px;margin-top:4px}
+.kp-ft .cbtn{flex:1;justify-content:center;height:26px}
+.cfoot{display:flex;justify-content:flex-end;gap:4px;margin-top:9px}
+.cfoot .cbtn{width:68px;justify-content:center;height:24px}
+.cfoot .cbtn.ok{font-weight:700}
+.cw .warn{font-size:11px}
+.smsre{font-size:11px;margin:0 0 6px}
+/* 5단계 */
+.tbar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#f4f4f4;border:1px solid #d5d5d5;padding:6px}
+.more{position:relative;margin-left:auto}
+.menu{position:absolute;right:0;top:32px;background:#fff;border:1px solid #999;box-shadow:2px 3px 8px rgba(0,0,0,.2);z-index:5;min-width:150px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;font-size:13px;border-bottom:1px solid #eee}
+.menu button:hover{background:#eef3fb}
+.doc{position:relative;border:1px solid #bbb;margin-top:10px;padding:24px 20px;background:#fff;overflow:hidden}
+.doc h4{text-align:center;font-size:22px;letter-spacing:8px;margin:10px 0 16px;color:#111}
+.doc table{width:100%;border-collapse:collapse;font-size:13px}
+.doc td{border:1px solid #999;padding:8px}
+.doc td:first-child{width:90px;background:#f6f6f6;text-align:center}
+.doc .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:rgba(26,79,160,.07);transform:rotate(-20deg);pointer-events:none;font-weight:700}
+.doc.big{font-size:16px}
+.stamp{display:inline-grid;place-items:center;width:50px;height:50px;border:2px solid #c8102e;color:#c8102e;font-size:11px;line-height:1.2;margin-left:8px;vertical-align:middle;transform:rotate(-8deg)}
+
+/* 대화상자(브라우저 알림 창 모양) */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.dlg{background:#fff;width:100%;max-width:380px;border:1px solid #888;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.dlg .hd{background:#1a4fa0;color:#fff;font-weight:700;padding:9px 12px;font-size:14px}
+.dlg .bd{padding:16px 14px;font-size:13px;color:#333}
+.dlg .bd p+p{margin-top:6px}
+.dlg .ft{display:flex;justify-content:center;gap:6px;padding:0 14px 14px}
+.dlg .ft .btn{min-width:90px;height:34px}
+.dlg .cd{font-size:22px;font-weight:700;color:#d0021b;text-align:center;margin:8px 0;font-family:Menlo,monospace}
+.dlg.ad .hd{background:#555}
+.spin{width:30px;height:30px;border:3px solid #ddd;border-top-color:#1a4fa0;border-radius:50%;animation:rot 1s linear infinite;margin:4px auto 10px}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* 웹 페이지 메시지(브라우저 알림 창) */
+#alayer .ov{z-index:250;background:rgba(0,0,0,.18);align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 70px)}
+.wmsg{background:#fff;width:100%;max-width:420px;border-radius:8px;box-shadow:0 6px 28px rgba(0,0,0,.3);padding:18px 20px 16px;font-family:-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#202124}
+.wmsg .o{font-size:14px;font-weight:600;margin-bottom:12px}
+.wmsg .m{font-size:13px;line-height:1.5;white-space:pre-line}
+.wmsg .f{display:flex;justify-content:flex-end;margin-top:20px}
+.wmsg .f button{border:0;background:#0b57d0;color:#fff;border-radius:16px;height:32px;padding:0 22px;font-size:13px;font-weight:600}
+/* 문자 알림(폰 위쪽) */
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);z-index:400;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 10px}
+.toast{background:#333;color:#fff;font-size:13px;padding:9px 14px;max-width:420px;transition:opacity .3s,transform .3s}
+.toast.out{opacity:0;transform:translateY(-6px)}
+.toast.pen{background:#b8281e}
+.toast.sms{background:#fff;color:#111;border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.28);padding:11px 14px;width:100%;max-width:400px;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.toast.sms .a{display:block;font-size:12px;color:#666;margin-bottom:3px}
+.toast.sms b{font-weight:700}
+
+/* 결과 — 사이트 화면 위에 따로 뜨는 결과 카드 */
+#rc{position:fixed;inset:0;z-index:350;background:rgba(15,17,21,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#rc[hidden]{display:none}
+#rc .res{background:#fff;border-radius:18px;padding:26px 20px 20px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif}
+#rc .res .btn{border-radius:12px}
+#rc .res .btn.pri{background:#16181d;border-color:#16181d}
+#rc .res .k{color:#555}
+#rc .res ul{border-radius:12px;overflow:hidden}
+.res{max-width:440px;margin:0 auto;text-align:center;padding:10px 0}
+.res .k{font-size:13px;color:#1a4fa0;font-weight:700}
+.res .tm2{font-family:Menlo,Consolas,monospace;font-size:46px;font-weight:700;color:#111;margin:6px 0}
+.res .gr{font-size:22px;font-weight:700;color:#111}
+.res .gs{color:#666;margin-top:2px}
+.res ul{list-style:none;display:flex;border:1px solid #d5d5d5;margin:18px 0 10px}
+.res li{flex:1;padding:12px 4px;border-left:1px solid #d5d5d5;font-size:12px;color:#666}
+.res li:first-child{border-left:0}
+.res li b{display:block;font-size:18px;color:#111}
+.res li b.s{font-size:14px;line-height:1.4}
+.res .bst{font-size:13px;color:#444}
+.res .bst .nr{color:#d0021b;font-weight:700}
+.res .rb{display:flex;gap:6px;margin-top:16px}
+.res .rb .btn{flex:1;height:46px;font-size:15px;font-weight:700;white-space:nowrap;padding:0 8px}
+.res .rb .btn.pri{flex:1.5}
+.res .lnk{display:block;margin-top:16px;font-size:13px}
+
+@media (max-width:640px){
+  .tabs{display:none}
+  .util{display:none}
+  .logo b{font-size:17px}
+  .gnb span{font-size:13px;min-width:74px}
+  .carriers{grid-template-columns:repeat(2,1fr)}
+  .carriers label:nth-child(3){border-left:0}
+  .carriers label:nth-child(n+3){border-top:1px solid #c9c9c9}
+  .kp{grid-template-columns:repeat(6,1fr)}
+  .cmgr{grid-template-columns:1fr}
+  .mainpg .quick{grid-template-columns:repeat(2,1fr)}
+  .res .tm2{font-size:40px}
+}
+@media (min-width:1041px){ body{padding:20px 0} body.is-play,body.is-result{padding-top:48px} #win{min-height:calc(100% - 40px);border-radius:8px 8px 0 0;overflow:hidden;box-shadow:0 6px 30px rgba(0,0,0,.18)} }
+</style>
+</head>
+<body class="is-start">
+<div id="hud" hidden><span id="hTime">00:00.0</span><span id="hStage">1/5</span><span class="pen" id="hPen"></span></div>
+<div id="win">
+  <div class="tabs"><div class="tab"><i></i>가상특별시 통합민원포털 - 증명서 발급</div><div class="tab off">새 탭</div></div>
+  <div class="addr"><span class="nav">‹</span><span class="nav">↻</span><div class="bar"><small>https://</small>minwon.gasang.kr/eMinwon/cert/issue.do</div></div>
+  <div id="page">
+    <div class="util"><span>로그인</span><span>회원가입</span><span>사이트맵</span><span>ENGLISH</span><span>글자크기 + −</span></div>
+    <div class="logo"><svg class="em" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1a4fa0"/><path d="M8 23c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M8 17c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#7fb0f0" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="11" r="2.6" fill="#fff"/></svg><div><small>가상특별시</small><b>통합민원포털</b></div></div>
+    <nav class="gnb"><span>민원안내</span><span class="on">민원신청</span><span>증명서발급</span><span>열린마당</span><span>고객센터</span></nav>
+    <div class="notice"><span class="lb">공지</span><span class="tr">[점검] 12월 31일(수) 23:00 ~ 1월 2일(금) 09:00 시스템 정기점검 · [안내] 보안 프로그램을 설치해야 민원 신청이 가능합니다 · [안내] 모바일에서는 일부 메뉴가 PC 화면으로 보입니다</span></div>
+    <div class="crumb">홈 &gt; 민원신청 &gt; 증명서 발급 &gt; 거주사실 확인서</div>
+    <div class="steps" id="steps"><div>1. 공지 확인</div><div>2. 보안 설치</div><div>3. 본인인증</div><div>4. 인증서</div><div>5. 발급</div></div>
+    <main id="stage"></main>
+    <footer id="foot">가상특별시 상상구 몽상로 404 통합민원포털 운영팀 | 대표전화 120 (평일 09:00~18:00)<br>Copyright © 가상특별시. All rights reserved. | 최적화 해상도 1280×1024</footer>
+  </div>
+</div>
+<div id="layer"></div>
+<div id="slayer"></div>
+<div id="alayer"></div>
+<div id="rc" hidden></div>
+<div id="toasts"></div>
+<script>
+(function () {
+  'use strict';
+  var track = function (n, p) { try { if (window.gtag) window.gtag('event', n, p || {}); } catch (e) {} };
+
+  /* 소리: 알림 창 '띵', 키패드 딸깍, 문자 알림 — 파일 없이 WebAudio 로 */
+  var ac = null;
+  function snd(k) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') ac.resume();
+      var t = ac.currentTime;
+      var tone = function (f, t0, d, v, type) { var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0005, t0 + d); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + d + .02); };
+      if (k === 'ding') { tone(880, t, .5, .08); tone(1320, t, .35, .03); }
+      else if (k === 'err') { tone(330, t, .25, .09, 'triangle'); tone(247, t + .12, .35, .08, 'triangle'); }
+      else if (k === 'key') tone(1800, t, .04, .03, 'square');
+      else if (k === 'sms') { tone(1175, t, .18, .07); tone(1568, t + .16, .3, .07); }
+      else if (k === 'ok') { tone(784, t, .15, .06); tone(1047, t + .12, .3, .06); }
+    } catch (e) {}
+  }
+
+  var S = null, BEST_KEY = 'kWebHell.best';
+  function resetState() {
+    var ep = S ? S.epoch + 1 : 1;
+    S = { stage: 0, running: false, t0: 0, endMs: 0, penaltyMs: 0, penalties: 0, expiries: 0, marketing: false, epoch: ep, timers: [], hudI: null, sessT: null, sessI: null, sessionOpen: false };
+  }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function later(fn, ms) { var ep = S.epoch; var id = setTimeout(function () { if (ep === S.epoch) fn(); }, ms); S.timers.push(id); return id; }
+  function every(fn, ms) { var ep = S.epoch; var id = setInterval(function () { if (ep !== S.epoch) { clearInterval(id); return; } fn(); }, ms); S.timers.push(id); return id; }
+  function stopTimer(id) { clearTimeout(id); clearInterval(id); }
+  function clearStage() { S.timers.forEach(stopTimer); S.timers = []; S.epoch++; $('#layer').innerHTML = ''; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(ms) { var t = Math.floor(ms / 100); return pad(Math.floor(t / 600)) + ':' + pad(Math.floor(t / 10) % 60) + '.' + (t % 10); }
+  function fmtKo(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m > 0 ? (m + '분 ' + s + '초') : (s + '초'); }
+  function elapsed() { return S.running ? (Date.now() - S.t0 + S.penaltyMs) : S.endMs; }
+
+  /* 브라우저 '웹 페이지 메시지' 창(사이트가 띄우는 alert) */
+  function alertMsg(msg, onOk) {
+    var ov = document.createElement('div'); ov.className = 'ov';
+    ov.innerHTML = '<div class="wmsg" role="alertdialog"><div class="o">minwon.gasang.kr 내용:</div><div class="m"></div><div class="f"><button type="button">확인</button></div></div>';
+    $('.m', ov).textContent = msg;
+    $('button', ov).addEventListener('click', function () { if (ov.parentNode) ov.parentNode.removeChild(ov); if (onOk) onOk(); });
+    $('#alayer').appendChild(ov); snd('ding');
+    return ov;
+  }
+  function toast(msg, ms, cls) {
+    if (!cls && typeof msg === 'string') return alertMsg(msg);
+    var t = document.createElement('div');
+    t.className = 'toast' + (cls ? ' ' + cls : '');
+    if (typeof msg === 'string') t.textContent = msg; else t.appendChild(msg);
+    $('#toasts').appendChild(t);
+    setTimeout(function () { t.classList.add('out'); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 320); }, ms || 1800);
+    return t;
+  }
+  function shake(n) { n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); }
+
+  function dialog(o) {
+    var ov = document.createElement('div'); ov.className = 'ov';
+    var d = document.createElement('div'); d.className = 'dlg' + (o.cls ? ' ' + o.cls : ''); d.setAttribute('role', 'dialog');
+    var hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = o.title || '알림';
+    var bd = document.createElement('div'); bd.className = 'bd'; bd.innerHTML = o.body || '';
+    d.appendChild(hd); d.appendChild(bd);
+    var closed = false;
+    function close() { if (closed) return; closed = true; if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    if (o.buttons && o.buttons.length) {
+      var ft = document.createElement('div'); ft.className = 'ft';
+      o.buttons.forEach(function (b) {
+        var btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'btn' + (b.cls ? ' ' + b.cls : ''); btn.textContent = b.label;
+        btn.addEventListener('click', function () { if (b.onClick) b.onClick(close); else close(); });
+        ft.appendChild(btn);
+      });
+      d.appendChild(ft);
+    }
+    ov.appendChild(d);
+    $('#' + (o.layer || 'layer')).appendChild(ov);
+    snd(o.sound || 'ding');
+    return { el: ov, body: bd, close: close };
+  }
+  function info(title, html, onOk, sound) { return dialog({ title: title, body: html, sound: sound, buttons: [{ label: '확인', cls: 'pri', onClick: function (c) { c(); if (onOk) onOk(); } }] }); }
+  function progressDialog(title, msg, ms, done) {
+    var d = dialog({ title: title, body: '<p>' + msg + '</p><div class="pg"><i></i></div><p class="muted" style="margin-top:8px">창을 닫거나 새로고침하지 마십시오.</p>', sound: 'none' });
+    var bar = $('.pg i', d.body), start = Date.now();
+    every(function () { bar.style.width = Math.min(100, (Date.now() - start) / ms * 100) + '%'; }, 80);
+    later(function () { d.close(); done(); }, ms);
+    return d;
+  }
+  function penalty(sec, reason) {
+    S.penaltyMs += sec * 1000; S.penalties++; updateHud();
+    var pe = $('#hPen'); pe.textContent = '+' + sec + '초'; pe.title = reason; pe.classList.add('on');
+    clearTimeout(S.penT); S.penT = setTimeout(function () { pe.classList.remove('on'); }, 2400);
+  }
+  function updateHud() {
+    var hud = $('#hud');
+    if (!S || S.stage < 1 || S.stage > 5) { hud.hidden = true; return; }
+    hud.hidden = false;
+    $('#hTime').textContent = fmt(elapsed()); $('#hStage').textContent = S.stage + '/5';
+  }
+  function updateSteps() { $$('#steps div').forEach(function (d, i) { d.className = (i + 1 === S.stage) ? 'on' : (i + 1 < S.stage ? 'done' : ''); }); }
+  function loadBest() { try { var v = parseInt(localStorage.getItem(BEST_KEY), 10); return isFinite(v) && v > 0 ? v : null; } catch (e) { return null; } }
+  function saveBest(ms) { try { localStorage.setItem(BEST_KEY, String(ms)); } catch (e) {} }
+
+  /* 자동 로그아웃 안내 */
+  function scheduleSession(first) { clearTimeout(S.sessT); S.sessT = setTimeout(showSession, first ? rand(15000, 21000) : rand(22000, 32000)); }
+  function showSession() {
+    if (!S.running) return;
+    if (S.stage < 1 || S.stage > 5 || S.sessionOpen) { scheduleSession(); return; }
+    S.sessionOpen = true;
+    var left = 10, done = false;
+    var d = dialog({
+      layer: 'slayer', title: '자동 로그아웃 안내', sound: 'err',
+      body: '<p>개인정보 보호를 위해 일정 시간 동안 이용이 없어 자동으로 로그아웃됩니다.</p><p class="cd">00:<span class="sessCd">10</span></p><p>로그인 시간을 연장하시겠습니까?</p>',
+      buttons: [{ label: '로그아웃', cls: 'pri', onClick: function () { end(false); } }, { label: '시간 연장', onClick: function () { end(true); } }]
+    });
+    var cdEl = $('.sessCd', d.body);
+    S.sessI = setInterval(function () { left--; cdEl.textContent = pad(Math.max(0, left)); if (left <= 0) end(false); }, 1000);
+    function end(ok) {
+      if (done) return; done = true;
+      clearInterval(S.sessI); S.sessI = null; d.close(); S.sessionOpen = false;
+      if (!S.running) return;
+      if (ok) toast('로그인 시간이 연장되었습니다.'); else expire();
+      scheduleSession();
+    }
+  }
+  function expire() {
+    S.expiries++;
+    var back = Math.max(1, S.stage - 1);
+    goStage(back);
+    dialog({ layer: 'slayer', title: '세션 만료', sound: 'err', body: '<p><b>세션이 만료되어 로그아웃되었습니다.</b></p><p>보안을 위해 <b>' + back + '단계</b>부터 다시 진행해 주십시오.</p><p class="warn" style="margin-top:6px">입력하신 내용은 저장되지 않았습니다.</p>', buttons: [{ label: '확인', cls: 'pri' }] });
+  }
+
+  var RENDER = [];
+  function goStage(n) {
+    clearStage();
+    S.stage = n;
+    document.body.className = n === 6 ? 'is-result' : (n === 0 ? 'is-start' : 'is-play');
+    if (n === 6) { var rc = $('#rc'); rc.innerHTML = ''; rc.hidden = false; updateHud(); RENDER[6](rc); return; }
+    var st = $('#stage'); st.innerHTML = '';
+    updateSteps(); updateHud(); window.scrollTo(0, 0);
+    RENDER[n](st);
+    if (S.marketing && (n === 4 || n === 5)) later(spam, rand(2500, 4500));
+  }
+  function startGame() {
+    stopAll(); resetState();
+    S.running = true; S.t0 = Date.now();
+    S.hudI = setInterval(updateHud, 100);
+    scheduleSession(true);
+    track('kweb_start');
+    goStage(1);
+  }
+  function stopAll() {
+    if (!S) return;
+    clearInterval(S.hudI); S.hudI = null; clearTimeout(S.sessT); S.sessT = null; clearInterval(S.sessI); S.sessI = null;
+    S.sessionOpen = false; $('#slayer').innerHTML = ''; $('#alayer').innerHTML = ''; clearStage();
+    $('#rc').hidden = true; $('#rc').innerHTML = '';
+  }
+  function finish() {
+    S.endMs = Date.now() - S.t0 + S.penaltyMs; S.running = false;
+    clearInterval(S.hudI); S.hudI = null; clearTimeout(S.sessT); S.sessT = null; clearInterval(S.sessI); S.sessI = null;
+    S.sessionOpen = false; $('#slayer').innerHTML = ''; $('#alayer').innerHTML = '';
+    var best = loadBest();
+    S.newRecord = best === null || S.endMs < best; S.prevBest = best;
+    if (S.newRecord) saveBest(S.endMs);
+    track('kweb_end', { sec: Math.round(S.endMs / 1000), expiries: S.expiries, penalties: S.penalties, marketing: S.marketing });
+    snd('ok');
+    goStage(6);
+  }
+
+  /* 선택 약관에 동의하면 광고 창이 뜬다 */
+  function spam() {
+    penalty(15, '마케팅 수신 동의');
+    var ads = [['[광고] 가상특별시 지역화폐 10% 할인 판매', '1인 월 50만 원까지 · 선착순 마감'], ['[광고] 민원포털 회원 전용 카드 혜택 안내', '전월 실적 없이 커피 1잔 무료'], ['[광고] 신규 가입 고객 금리 우대 적금', '최고 연 7%(우대 조건 충족 시)']];
+    var a = pick(ads);
+    dialog({ cls: 'ad', title: '알림', body: '<p style="font-size:15px;font-weight:700;color:#111">' + a[0] + '</p><p class="muted">' + a[1] + '</p><p class="muted" style="margin-top:8px">수신 거부는 마이페이지 &gt; 정보 수신 설정에서 할 수 있습니다.</p>', buttons: [{ label: '자세히 보기', cls: 'pri', onClick: function () { toast('팝업이 차단되었습니다.'); } }, { label: '닫기', cls: 'sm' }] });
+  }
+
+  /* 0. 시작 */
+  RENDER[0] = function (st) {
+    var best = loadBest();
+    st.innerHTML =
+      '<h2 class="ttl">거주사실 확인서 발급 신청</h2>' +
+      '<div class="mission"><h3>증명서 한 장을 받으면 끝나요</h3>' +
+      '<table class="tb" style="margin-top:8px"><tr><th style="width:96px">처리기간</th><td class="l">즉시</td></tr><tr><th>수수료</th><td class="l">무료</td></tr><tr><th>필요 절차</th><td class="l">공지 확인 → 보안 프로그램 설치 → 휴대폰 본인인증 → 공동인증서 → 발급</td></tr></table>' +
+      '<ul><li>시작하면 오른쪽 아래 시계가 돌아가요. 걸린 시간이 기록이에요.</li><li>자동 로그아웃 안내 창을 놓치면 이전 단계로 돌아가요.</li><li>이름, 번호 같은 정보는 이미 채워져 있어요.</li></ul>' +
+      (best ? '<p class="best">내 최고 기록 ' + fmt(best) + '</p>' : '') +
+      '<button class="btn pri big" id="btnStart" type="button">민원 신청 시작</button></div>';
+    $('#btnStart').addEventListener('click', function () { snd('none'); startGame(); });
+  };
+
+  /* 1. 팝업 공지 */
+  RENDER[1] = function (st) {
+    st.innerHTML =
+      '<h2 class="ttl">민원 신청</h2><p class="warn" id="s1hint" style="margin-bottom:8px"></p>' +
+      '<div class="popzone" id="pz"><div class="mainpg">' +
+      '<div class="quick"><div>주민등록<br>등·초본</div><div>거주사실<br>확인서</div><div>건축물<br>대장</div><div>지방세<br>납세증명</div></div>' +
+      '<div class="box" style="margin-top:12px"><b>공지사항</b><br>· 보안 프로그램 업데이트 안내<br>· 개인정보처리방침 개정 안내<br>· 정기점검에 따른 서비스 중단 안내</div>' +
+      '<button class="btn pri big" id="s1go" type="button">거주사실 확인서 신청하기</button></div></div>';
+    var pz = $('#pz'), go = $('#s1go'), hint = $('#s1hint'), open = 0, ztop = 10, spawned = 0;
+    function refresh() {
+      go.disabled = open > 0;
+      hint.textContent = open > 0 ? '공지 팝업 ' + open + '개를 모두 닫아야 신청할 수 있습니다.' : '';
+    }
+    function foot(extra) { return '<label><input type="checkbox" data-day> 오늘 하루 이 창을 열지 않음</label>' + (extra || '<a href="#" data-c>[닫기]</a>'); }
+    function mk(def, top, left) {
+      var p = document.createElement('div');
+      p.className = 'pop' + (def.cls ? ' ' + def.cls : '');
+      p.style.top = top + 'px'; p.style.left = left + '%'; p.style.zIndex = ++ztop;
+      p.innerHTML = '<div class="ph">' + def.hd + '</div><div class="pb">' + def.bd + '</div>' + (def.ft !== false ? '<div class="pf">' + (def.ft || foot()) + '</div>' : '');
+      p.addEventListener('pointerdown', function () { p.style.zIndex = ++ztop; });
+      pz.appendChild(p); open++;
+      var closed = false;
+      function close() { if (closed) return; closed = true; p.parentNode.removeChild(p); open--; refresh(); }
+      $$('[data-c]', p).forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); close(); }); });
+      var day = $('[data-day]', p); if (day && !def.noDay) day.addEventListener('change', function () { if (this.checked) later(close, 250); });
+      if (def.bind) def.bind(p, close);
+      refresh();
+      return p;
+    }
+    var survey = { cls: 'ev', hd: '<span>설문 참여 안내</span><button class="x" data-c aria-label="닫기" type="button">×</button>', bd: '민원 서비스 만족도 조사에 참여해 주셔서 감사합니다.<br>결과는 추첨 후 개별 연락드립니다.' };
+    var defs = [
+      { cls: 'red', top: 0, left: 2, hd: '<span>[긴급] 보안 업데이트 안내</span>', ft: false,
+        bd: '최근 피싱 사이트를 통한 개인정보 유출 시도가 늘고 있습니다.<div class="scr">1. 비밀번호는 3개월마다 변경해 주십시오.<br>2. 보안 프로그램은 항상 최신 버전으로 유지해 주십시오.<br>3. 공공장소 PC에서는 공동인증서를 사용하지 마십시오.<br>4. 출처가 불분명한 문자의 링크는 누르지 마십시오.<br>5. 이 안내는 끝까지 읽어야 닫을 수 있습니다.<br>6. 정기점검 일정은 공지사항을 확인해 주십시오.<br>7. 문의: 대표전화 120<br><br><button class="btn pri sm" data-c type="button">위 내용을 확인했습니다</button></div>' },
+      { top: 48, left: 12, hd: '<button class="x" data-c aria-label="닫기" type="button">×</button><span style="text-align:center">이용 환경 안내</span><button class="x" data-max aria-label="최대화" type="button">□</button>',
+        bd: '본 포털은 <b>Windows 10 이상</b>, 해상도 1280×1024에 최적화되어 있습니다.<br>Mac, 모바일에서는 일부 서비스 이용이 제한될 수 있습니다.', noDay: true, ft: '<label><input type="checkbox" data-day> 오늘 하루 이 창을 열지 않음</label><span></span>',
+        bind: function (p) { $('[data-max]', p).addEventListener('click', function () { toast('지원하지 않는 기능입니다.'); }); $('[data-day]', p).addEventListener('change', function () { toast('이 창은 이용 환경이 바뀌기 전까지 계속 표시됩니다.'); }); } },
+      { top: 108, left: 4, hd: '<span>통합민원포털 새 단장 안내</span>', bd: '더 편리해진 통합민원포털을 만나 보세요.<br>자주 쓰는 메뉴의 위치가 바뀌었습니다.',
+        ft: '<a href="#" data-c style="font-size:10px;color:#aaa">닫기</a><button class="btn pri sm" data-more type="button">바뀐 메뉴 보기</button>',
+        bind: function (p) { $('[data-more]', p).addEventListener('click', function () { toast('준비 중인 페이지입니다.'); }); } },
+      { cls: 'ev', top: 172, left: 14, hd: '<span>[이벤트] 만족도 조사 참여하고 커피 받기</span><button class="x" data-fake aria-label="닫기" type="button">×</button>',
+        bd: '설문에 참여하신 분 중 100분께 모바일 커피 쿠폰을 드립니다.<br><span class="muted">참여 기간: 상시</span>', ft: foot('<a href="#" data-c>창 닫기</a>'),
+        bind: function (p) { $('[data-fake]', p).addEventListener('click', function () { if (spawned < 4) { spawned++; mk(survey, rand(20, 320), rand(0, 16)); } else { shake(p); toast('이벤트 창의 ×는 설문 참여 버튼입니다. 아래 \'창 닫기\'를 눌러 주세요.', 2600); } }); } },
+      { top: 236, left: 6, hd: '<span>[공지] 정기점검 안내</span><button class="x tiny" data-c aria-label="닫기" type="button">×</button>', bd: '매주 화요일 02:00~06:00 정기점검을 실시합니다.<br>점검 중에는 증명서 발급이 중단됩니다.', ft: false },
+      { top: 300, left: 10, hd: '<span>[필독] 개인정보처리방침 개정 안내</span><button class="x" data-no aria-label="닫기" type="button">×</button>',
+        bd: '개인정보처리방침이 2026년 12월 1일 자로 개정되었습니다.<br>개정 내용은 공지사항에서 확인해 주십시오.', ft: '<label><input type="checkbox" data-day> 오늘 하루 이 창을 열지 않음</label><span>[필독]</span>',
+        bind: function (p) { $('[data-no]', p).addEventListener('click', function () { shake(p); toast('필독 공지는 ×로 닫을 수 없습니다.'); }); } }
+    ];
+    defs.forEach(function (d) { mk(d, d.top, d.left); });
+    go.addEventListener('click', function () { if (open === 0) goStage(2); });
+  };
+
+  /* 2. 보안 프로그램 — 실제 통합설치 페이지처럼 로그인 방식별 필수 여부·업체 고객센터 */
+  var PROGS = [
+    { id: 'all', name: '통합설치 관리 프로그램', desc: '보안 프로그램 통합 설치·관리', vd: '가온시큐어 1588-○○○○', simple: '필수', cert: '필수' },
+    { id: 'cert', name: '공동인증서 보안 프로그램', desc: '인증서 전자서명·화면 보호', vd: '누리소프트 1566-○○○○', simple: '-', cert: '필수', stall: true },
+    { id: 'kb', name: '키보드 보안 프로그램', desc: '키보드 입력 암호화', vd: '다온테크 1544-○○○○', simple: '필수', cert: '필수' },
+    { id: 'fw', name: '개인PC 방화벽', desc: '해킹 프로그램 차단', vd: '한결보안 1600-○○○○', simple: '필수', cert: '필수' },
+    { id: 'pc', name: 'PC 정보 수집 프로그램', desc: '전자금융사기 예방용 단말 정보 수집', vd: '새솔정보 1599-○○○○', simple: '필수', cert: '필수' }
+  ];
+  var SHIELD = '<svg viewBox="0 0 44 50" aria-hidden="true"><path d="M22 2 4 9v13c0 12 8 21 18 26 10-5 18-14 18-26V9z" fill="none" stroke="#555" stroke-width="2.2"/><path d="m14 25 6 6 11-12" fill="none" stroke="#f08a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICO_FP = '<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a7 7 0 0 1 14 0v3M13 24c1-2 1-5 1-8a3 3 0 0 1 6 0c0 4 0 7-2 10M17 16v2c0 4-1 7-3 9M24 21c0 2-1 5-2 7M9 19c0 2 0 4-1 5"/><path d="M4 9V5h4M30 9V5h-4M4 25v4h4M30 25v4h-4"/></svg>';
+  var ICO_LK = '<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="8" y="15" width="18" height="13" rx="1.5"/><path d="M12 15v-4a5 5 0 0 1 10 0v4M17 20v3"/></svg>';
+  RENDER[2] = function (st) {
+    var ctx = { state: {}, retried: {}, restarted: false, missing: null, mode: 'cert', bulk: false };
+    PROGS.forEach(function (p) { ctx.state[p.id] = 'none'; });
+    function draw() {
+      st.innerHTML =
+        '<h2 class="ttl">보안 프로그램 설치</h2>' +
+        (ctx.restarted ? '<div class="err">[오류 코드 -1004] 보안 프로그램이 정상적으로 설치되지 않았습니다. 미설치 항목을 다시 설치해 주십시오.</div>' : '') +
+        '<div class="ins-hd">' + SHIELD + '<p>로그인 방식에 맞는 보안 프로그램을 선택하여 설치해 주십시오.</p><small>설치 후 브라우저가 다시 시작될 수 있습니다.</small></div>' +
+        '<div class="lm"><button type="button" data-m="simple"><i>' + ICO_FP + '</i>간편인증</button><button type="button" data-m="cert" class="on"><i>' + ICO_LK + '</i>공동인증서</button></div>' +
+        '<button class="btn allins" id="s2all" type="button">통합설치</button>' +
+        '<table class="tb ins"><tr><th class="l">프로그램</th><th style="width:52px">간편<br>인증</th><th style="width:58px">공동<br>인증서</th><th style="width:62px">설치상태</th><th style="width:58px">설치</th></tr>' +
+        PROGS.map(function (p) { return '<tr data-id="' + p.id + '"><td class="l"><b>' + p.name + '</b><span class="vd"><span class="hm">' + p.desc + ' · </span>고객센터 ' + p.vd + '</span><div class="pg"><i></i></div></td><td style="text-align:center"' + (p.simple === '필수' ? ' class="req"' : '') + '>' + p.simple + '</td><td style="text-align:center" class="req">' + p.cert + '</td><td class="stt" style="text-align:center"></td><td style="text-align:center"><button class="btn sm" data-ins type="button">설치</button></td></tr>'; }).join('') +
+        '</table>' +
+        '<div class="os" style="margin-top:10px"><span>지원 환경</span><span>Windows 10 이상</span><span>Chrome · Edge · Whale</span><span>Mac OS 일부 지원</span></div>' +
+        '<p class="muted">※ 설치가 진행되지 않으면 설치 파일을 내려받아 직접 설치해 주십시오.</p>' +
+        '<button class="btn pri big" id="s2next" disabled type="button">설치 확인</button>';
+      PROGS.forEach(function (p) {
+        var row = $('tr[data-id="' + p.id + '"]', st), s = ctx.state[p.id];
+        if (s === 'done') setRow(p.id, 100, '<b class="ok">설치됨</b>', '완료', true);
+        else if (p.id === ctx.missing) setRow(p.id, 0, '<span class="warn">미설치</span>', '설치', false);
+        else setRow(p.id, 0, '미설치', '설치', false);
+        $('[data-ins]', row).addEventListener('click', function () { install(p); });
+      });
+      $$('.lm button', st).forEach(function (b) { b.addEventListener('click', function () {
+        if (b.getAttribute('data-m') === 'simple') { toast('공동인증서로만 발급할 수 있는 증명서입니다.'); return; }
+      }); });
+      $('#s2all').addEventListener('click', bulk);
+      $('#s2next').addEventListener('click', next);
+      checkAll();
+    }
+    function setRow(id, pct, stt, lb, dis) {
+      var row = $('tr[data-id="' + id + '"]', st); if (!row) return;
+      $('.pg i', row).style.width = pct + '%'; $('.stt', row).innerHTML = stt;
+      var b = $('[data-ins]', row); b.textContent = lb; b.disabled = dis;
+    }
+    /* 통합설치: 위에서부터 하나씩 깐다. 멈춘 것은 건너뛰고 끝난다(실제처럼 하나는 다시 깔아야 한다) */
+    function bulk() {
+      if (ctx.bulk) return; ctx.bulk = true; $('#s2all').disabled = true;
+      var q = PROGS.filter(function (p) { return ctx.state[p.id] === 'none'; });
+      (function nextOne() {
+        var p = q.shift();
+        if (!p) { ctx.bulk = false; var b = $('#s2all'); if (b) b.disabled = false; return; }
+        install(p, nextOne);
+      })();
+    }
+    function install(p, cb) {
+      var s = ctx.state[p.id];
+      if (s === 'ing' || s === 'done' || s === 'stalling') { if (cb) cb(); return; }
+      if (s === 'stall') ctx.retried[p.id] = true;
+      ctx.state[p.id] = 'ing'; setRow(p.id, 0, '설치 중', '설치 중', true);
+      var pct = 0, speed = rand(3, 6);
+      var iv = every(function () {
+        pct += Math.random() * speed + .6;
+        if (p.stall && !ctx.retried[p.id] && pct >= 99) {
+          stopTimer(iv); ctx.state[p.id] = 'stalling';
+          setRow(p.id, 99, '99%<br><span class="warn">응답 없음</span>', '…', true);
+          later(function () { ctx.state[p.id] = 'stall'; setRow(p.id, 99, '<span class="warn">설치 실패</span>', '재설치', false); snd('err'); if (cb) cb(); }, 2200);
+          return;
+        }
+        if (pct >= 100) { stopTimer(iv); ctx.state[p.id] = 'done'; setRow(p.id, 100, '<b class="ok">설치됨</b>', '완료', true); checkAll(); if (cb) cb(); return; }
+        var row = $('tr[data-id="' + p.id + '"]', st);
+        if (row) { $('.pg i', row).style.width = Math.min(pct, 99) + '%'; $('.stt', row).textContent = Math.floor(Math.min(pct, 99)) + '%'; }
+      }, 120);
+    }
+    function allDone() { return PROGS.every(function (p) { return ctx.state[p.id] === 'done'; }); }
+    function checkAll() { var b = $('#s2next'); if (b) b.disabled = !allDone(); }
+    function next() {
+      if (!allDone()) return;
+      if (ctx.restarted) { toast('보안 프로그램 설치가 확인되었습니다.'); goStage(3); return; }
+      $('#s2next').disabled = true;
+      var d = dialog({ title: '알림', sound: 'none', body: '<div style="text-align:center"><div class="spin"></div><p><b>브라우저를 다시 시작합니다.</b></p><p class="muted">보안 프로그램을 적용하는 중입니다. 잠시만 기다려 주십시오.</p></div>' });
+      later(function () {
+        d.close(); ctx.restarted = true; ctx.missing = pick(PROGS).id;
+        ctx.state[ctx.missing] = 'none'; ctx.retried[ctx.missing] = false;
+        draw(); snd('err');
+      }, 3200);
+    }
+    draw();
+  };
+
+  /* 3. 휴대폰 본인인증 */
+  RENDER[3] = function (st) {
+    var REQ = ['개인정보 수집·이용 동의', '고유식별정보 처리 동의', '본인확인 서비스 이용약관 동의', '통신사 이용약관 동의', '개인정보 제3자 제공 동의'];
+    var OPT = ['마케팅 정보 수신 동의', '맞춤형 광고를 위한 정보 활용 동의', '야간(21시~08시) 광고성 알림 수신 동의'];
+    var CARRIERS = ['한빛텔레콤', '누리모바일', '다온통신', '알뜰폰'];
+    var code = null, codeExp = 0, sent = false;
+    st.innerHTML =
+      '<h2 class="ttl">휴대폰 본인인증</h2>' +
+      '<table class="tb"><tr><th style="width:90px">성명</th><td class="l"><input class="fld" value="홍길동" readonly></td></tr><tr><th>생년월일</th><td class="l"><input class="fld" value="1990-01-01" readonly></td></tr><tr><th>휴대폰</th><td class="l"><input class="fld" value="010-1234-○○○○" readonly></td></tr></table>' +
+      '<h3 class="sub">통신사 선택</h3><div class="carriers">' + CARRIERS.map(function (c, i) { return '<label><input type="radio" name="car" value="' + i + '">' + c + '</label>'; }).join('') + '</div>' +
+      '<h3 class="sub">약관 동의</h3><div class="consent"><label class="all"><input type="checkbox" id="cAll"> 전체 동의</label>' +
+      REQ.map(function (t) { return '<label><input type="checkbox" class="cReq"><span style="flex:1">' + t + ' <span class="tag-req">(필수)</span></span><span class="v">보기</span></label>'; }).join('') +
+      OPT.map(function (t) { return '<label><input type="checkbox" class="cOpt"><span style="flex:1">' + t + ' <span class="tag-opt">(선택)</span></span><span class="v">보기</span></label>'; }).join('') + '</div>' +
+      '<p class="warn" id="s3err" style="margin-top:8px"></p>' +
+      '<button class="btn pri big" id="btnReq" type="button">인증번호 요청</button>' +
+      '<div id="codeSec" hidden><h3 class="sub">인증번호 입력</h3><div class="coderow"><input class="fld live" id="codeIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="숫자 6자리"><span class="tm" id="codeT">3:00</span></div>' +
+      '<p class="muted" style="margin-top:6px">문자가 오지 않으면 <a href="#" id="resend">인증번호 재전송</a></p><p class="warn" id="codeErr"></p>' +
+      '<button class="btn pri big" id="btnVerify" type="button">확인</button></div>';
+    var all = $('#cAll'), reqs = $$('.cReq', st), opts = $$('.cOpt', st), err = $('#s3err');
+    $$('.consent .v', st).forEach(function (v) { v.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); info('약관 보기', '<div style="max-height:200px;overflow:auto;font-size:12px;line-height:1.7;color:#555">제1조(목적) 이 약관은 본인확인 서비스 이용에 관한 사항을 정합니다.<br>제2조(정의) 이 약관에서 사용하는 용어의 뜻은 다음과 같습니다.<br>제3조(약관의 효력) 이 약관은 서비스 화면에 게시함으로써 효력이 발생합니다.<br>제4조(개인정보의 보유 기간) 수집한 정보는 관계 법령에 따른 기간 동안 보관합니다.<br>… (이하 생략)</div>'); }); });
+    $$('input[name=car]', st).forEach(function (r) { r.addEventListener('change', function () { $$('.carriers label', st).forEach(function (l) { l.classList.toggle('sel', $('input', l).checked); }); }); });
+    all.addEventListener('change', function () { reqs.concat(opts).forEach(function (c) { c.checked = all.checked; }); });
+    reqs.concat(opts).forEach(function (c) { c.addEventListener('change', function () { all.checked = reqs.concat(opts).every(function (x) { return x.checked; }); }); });
+    function sendCode() {
+      code = String(rand(0, 999999)); while (code.length < 6) code = '0' + code;
+      codeExp = Date.now() + 180000;
+      var f = document.createElement('div');
+      f.innerHTML = '<span class="a">메시지 · 지금</span>[Web발신]<br>[본인확인] 인증번호 [<b>' + code + '</b>]를 입력해 주세요. 타인에게 절대 알려주지 마세요.';
+      toast(f, 6000, 'sms'); snd('sms');
+    }
+    $('#btnReq').addEventListener('click', function () {
+      if (!$('input[name=car]:checked', st)) { err.textContent = '통신사를 선택해 주십시오.'; shake(err); snd('err'); return; }
+      if (!reqs.every(function (c) { return c.checked; })) { err.textContent = '필수 약관에 모두 동의해 주십시오.'; shake(err); snd('err'); return; }
+      err.textContent = '';
+      S.marketing = opts.some(function (c) { return c.checked; });
+      var btn = this; btn.disabled = true; btn.textContent = '인증번호 발송 중…';
+      later(function () {
+        sendCode(); sent = true; btn.disabled = false; btn.textContent = '인증번호 다시 요청';
+        $('#codeSec').hidden = false; $('#codeIn').value = ''; $('#codeErr').textContent = '';
+        $('#codeSec').scrollIntoView({ block: 'center' });
+      }, 1600);
+    });
+    $('#resend').addEventListener('click', function (e) { e.preventDefault(); if (!sent) return; sendCode(); $('#codeErr').textContent = '인증번호를 다시 보냈습니다. 이전 인증번호는 사용할 수 없습니다.'; });
+    every(function () { if (!sent) return; var left = Math.max(0, Math.ceil((codeExp - Date.now()) / 1000)); $('#codeT').textContent = Math.floor(left / 60) + ':' + pad(left % 60); }, 250);
+    $('#btnVerify').addEventListener('click', function () {
+      var v = $('#codeIn').value.replace(/\D/g, ''), ce = $('#codeErr');
+      if (!code) { ce.textContent = '인증번호를 먼저 요청해 주십시오.'; return; }
+      if (Date.now() > codeExp) { ce.textContent = '입력 시간이 지났습니다. 인증번호를 다시 요청해 주십시오.'; shake(ce); snd('err'); return; }
+      if (v !== code) { ce.textContent = '인증번호가 일치하지 않습니다.'; shake(ce); snd('err'); return; }
+      toast('본인인증이 완료되었습니다.'); goStage(4);
+    });
+  };
+
+  /* 4. 공동인증서 */
+  RENDER[4] = function (st) {
+    var letters = 'abcdefghjkmnpqrstuvwxyz', digits = '23456789', pw = '', i;
+    for (i = 0; i < 3; i++) pw += letters.charAt(rand(0, letters.length - 1));
+    for (i = 0; i < 3; i++) pw += digits.charAt(rand(0, digits.length - 1));
+    pw += '!';
+    var typed = '', wrong = 0;
+    var KEYS = 'abcdefghijklmnopqrstuvwxyz0123456789!'.split('').concat(['', '', '']);
+    st.innerHTML =
+      '<h2 class="ttl">공동인증서 로그인</h2>' +
+      '<div class="cw"><div class="wh"><span>인증서 선택</span><i>×</i></div><div class="wb">' +
+      '<div class="ctabs"><span class="on">개인</span><span>공인 인증기관</span><span>사설 인증기관</span></div><div class="cpane">' +
+      '<div class="gbox"><b>인증서 위치</b><div class="locs">' +
+      '<button data-loc="hdd" class="on" type="button"><svg viewBox="0 0 34 26"><rect x="4" y="2" width="26" height="17" rx="1.5" fill="#3a3f47"/><rect x="6.5" y="4.5" width="21" height="12" fill="#1c6fb8"/><path d="M6.5 4.5h21v5c-6 3-14 3-21 0z" fill="#5aa3e6"/><path d="M14 19h6l1.5 4h-9z" fill="#777"/><rect x="10" y="23" width="14" height="2" fill="#555"/></svg>하드디스크</button><button data-loc="usb" type="button"><svg viewBox="0 0 34 26"><rect x="3" y="7" width="22" height="12" rx="2" fill="#8e5fd1"/><path d="M5 9h18M5 12h18M5 15h18" stroke="#c9a9f5" stroke-width="1"/><rect x="25" y="9" width="6" height="8" fill="#b9b9b9"/><rect x="27" y="11" width="2" height="1.5" fill="#666"/><rect x="27" y="14" width="2" height="1.5" fill="#666"/></svg>이동식디스크</button><button data-loc="tok" type="button"><svg viewBox="0 0 34 26"><rect x="4" y="6" width="26" height="15" rx="1.5" fill="#111"/><rect x="19" y="9" width="7" height="6" rx="1" fill="#d9b53a"/><path d="M21.3 9v6M23.6 9v6M19 12h7" stroke="#8a6d12" stroke-width=".7"/></svg>저장토큰</button><button data-loc="sec" type="button"><svg viewBox="0 0 34 26"><rect x="8" y="3" width="13" height="20" rx="2" fill="#24365e"/><path d="M10 6h9M10 9h9" stroke="#7a8fbf" stroke-width="1"/><rect x="18" y="13" width="10" height="9" rx="1" fill="#e2b21c"/><path d="M20 13v-2.5a3 3 0 0 1 6 0V13" fill="none" stroke="#e2b21c" stroke-width="1.6"/></svg>보안토큰</button><button data-loc="ph" type="button"><svg viewBox="0 0 34 26"><rect x="11" y="1.5" width="13" height="23" rx="2" fill="#7b3fb5"/><rect x="12.8" y="4" width="9.4" height="16" fill="#9fe3d0"/><path d="M13 18l9-12" stroke="#fff" stroke-width="1.6" opacity=".7"/><circle cx="17.5" cy="22.2" r="1" fill="#e9d5ff"/></svg>휴대폰</button></div></div>' +
+      '<div class="clist"><table><tr><th>구분</th><th>사용자</th><th>만료일</th><th>발급자</th></tr><tr class="sel"><td><span class="ci"></span>개인</td><td>홍길동()0012…</td><td>2027-03-14</td><td>가상인증원</td></tr></table></div>' +
+      '<div class="cmgr"><div class="gbox"><b>인증서 파일 관리</b><button class="cbtn" data-x type="button"><em>▣</em>인증서 복사</button><button class="cbtn" data-x type="button"><em>✕</em>인증서 삭제</button></div>' +
+      '<div class="gbox"><b>인증서 정보 관리</b><button class="cbtn" data-x type="button"><em>⌕</em>인증서 보기/검증</button><button class="cbtn" data-x type="button"><em>⚿</em>인증서 암호 변경</button></div></div>' +
+      '<div class="pwrow"><span>인증서 암호</span><div class="fld" id="pwDisp"></div></div>' +
+      '<p class="smsre"><a href="#" id="smsAgain">받은 문자 다시 보기</a></p>' +
+      '<p class="muted" style="margin:0 0 5px">키보드 입력 보안을 위해 가상 키패드로만 입력할 수 있습니다. 키 배열은 누를 때마다 바뀝니다.</p>' +
+      '<div class="kp" id="kp"></div>' +
+      '<div class="kp-ft"><button class="cbtn" id="kBack" type="button">지우기</button><button class="cbtn" id="kClr" type="button">전체 삭제</button></div>' +
+      '<p class="warn" id="pwErr" style="margin-top:5px"></p></div>' +
+      '<div class="cfoot"><button class="cbtn ok" id="kOk" type="button">확인</button><button class="cbtn" id="kCancel" type="button">취소</button></div></div></div>';
+    var kp = $('#kp'), disp = $('#pwDisp'), perr = $('#pwErr');
+    function show() { var s = ''; for (var j = 0; j < typed.length; j++) s += '●'; disp.textContent = s || ' '; }
+    function drawKeys() {
+      shuffle(KEYS); kp.innerHTML = '';
+      KEYS.forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button';
+        if (k === '') { b.className = 'blank'; b.setAttribute('aria-label', '빈 키'); } else b.textContent = k;
+        b.addEventListener('click', function () { snd('key'); if (k !== '' && typed.length < 16) typed += k; show(); drawKeys(); });
+        kp.appendChild(b);
+      });
+    }
+    $$('.locs button', st).forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-loc') === 'hdd') return; snd('err'); toast('선택한 저장 위치에 인증서가 없습니다.'); }); });
+    function pwSms() { var f = document.createElement('div'); f.innerHTML = '<span class="a">메시지 · 나에게 보낸 메시지</span>인증서 비번 <b>' + pw + '</b>'; toast(f, 7000, 'sms'); snd('sms'); }
+    later(pwSms, 900);
+    $('#smsAgain').addEventListener('click', function (e) { e.preventDefault(); pwSms(); });
+    $$('[data-x]', st).forEach(function (b) { b.addEventListener('click', function () { toast('인증서 암호를 먼저 입력해 주십시오.'); }); });
+    $('#kCancel').addEventListener('click', function () { toast('인증서 로그인을 취소하면 처음부터 다시 신청해야 합니다.'); });
+    $('#kBack').addEventListener('click', function () { typed = typed.slice(0, -1); show(); drawKeys(); });
+    $('#kClr').addEventListener('click', function () { typed = ''; show(); drawKeys(); });
+    $('#kOk').addEventListener('click', function () {
+      if (!typed) { perr.textContent = '인증서 암호를 입력해 주십시오.'; return; }
+      if (typed === pw) { toast('인증서 로그인에 성공했습니다.'); goStage(5); return; }
+      wrong++; typed = ''; show(); drawKeys(); snd('err');
+      penalty(5, '인증서 암호 오류');
+      if (wrong >= 5) { wrong = 0; perr.textContent = '암호를 5회 틀렸습니다. 원래는 인증서를 다시 발급받아야 하지만, 이번 한 번만 다시 입력할 수 있습니다.'; }
+      else perr.textContent = '인증서 암호가 일치하지 않습니다. (' + wrong + '/5) 5회 틀리면 인증서를 다시 발급받아야 합니다.';
+      shake(perr);
+    });
+    show(); drawKeys();
+  };
+
+  /* 5. 발급·출력 */
+  RENDER[5] = function (st) {
+    var docNo = rand(1000, 9999) + '-' + rand(1000, 9999) + '-' + rand(1000, 9999);
+    st.innerHTML =
+      '<h2 class="ttl">증명서 발급</h2><div class="box">발급이 완료되었습니다. 아래 문서를 출력해 주십시오. <b>화면 캡처본은 제출용으로 인정되지 않습니다.</b></div>' +
+      '<div class="tbar"><button class="btn pri" id="bPrint" type="button">인쇄</button><button class="btn" id="bSave" type="button">저장</button><button class="btn" id="bMail" type="button">이메일 보내기</button>' +
+      '<div class="more"><button class="btn" id="bMore" type="button">더보기 ▾</button><div class="menu" id="menu" hidden>' +
+      '<button data-m="big" type="button">글자 크게</button><button data-m="small" type="button">글자 작게</button><button data-m="fav" type="button">즐겨찾기 추가</button><button data-m="preview" type="button">인쇄 미리보기</button><button data-m="help" type="button">도움말</button><button data-m="pdf" type="button">PDF로 저장</button>' +
+      '</div></div></div>' +
+      '<div class="doc" id="doc"><div class="wm">위·변조 방지</div><div class="muted">발급번호 ' + docNo + '</div><h4>거주사실 확인서</h4>' +
+      '<table><tr><td>성명</td><td>홍길동</td></tr><tr><td>주소</td><td>가상특별시 상상구 몽상로 404, 101동 404호</td></tr><tr><td>거주기간</td><td>2015-03-02 ~ 현재</td></tr><tr><td>용도</td><td>제출용</td></tr></table>' +
+      '<p style="text-align:center;margin:16px 0 4px">위와 같이 거주하고 있음을 확인합니다.</p><p style="text-align:center;margin:4px 0">2026년 12월 12일</p>' +
+      '<p style="text-align:center;font-weight:700;margin:10px 0">가상특별시장<span class="stamp">가상<br>시장인</span></p></div>';
+    var menu = $('#menu');
+    function noPrinter() {
+      dialog({ title: '인쇄 오류', sound: 'err', body: '<p><b>연결된 프린터를 찾을 수 없습니다.</b></p><p>프린터를 연결한 뒤 다시 시도해 주십시오.</p>', buttons: [
+        { label: '프린터 드라이버 설치', onClick: function (c) { c(); progressDialog('프린터 드라이버 설치', '통합 프린터 드라이버를 설치하는 중입니다.', 2400, function () { info('설치 실패', '<p>지원하지 않는 운영체제입니다.</p><p class="muted">지원 환경: Windows 7 (32비트)</p>', null, 'err'); }); } },
+        { label: '확인', cls: 'pri' }] });
+    }
+    $('#bPrint').addEventListener('click', noPrinter);
+    $('#bSave').addEventListener('click', function () {
+      dialog({ title: '출력 보안', body: '<p>문서 저장을 위해 <b>출력 보안 프로그램</b>을 설치해야 합니다.</p><p>설치하시겠습니까?</p>', buttons: [
+        { label: '설치', cls: 'pri', onClick: function (c) { c(); progressDialog('출력 보안 프로그램', '출력 보안 프로그램을 설치하는 중입니다.', 2400, function () { info('설치 완료', '<p>설치가 완료되었습니다.</p><p>적용하려면 브라우저를 다시 시작한 뒤 처음부터 다시 신청해 주십시오.</p>'); }); } },
+        { label: '취소' }] });
+    });
+    $('#bMail').addEventListener('click', function () { info('안내', '<p>보안 정책에 따라 증명서 이메일 발송 서비스가 종료되었습니다.</p><p class="muted">인쇄 또는 PDF 저장을 이용해 주십시오.</p>'); });
+    $('#bMore').addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
+    $$('button', menu).forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var m = b.getAttribute('data-m'); menu.hidden = true;
+        if (m === 'big') { $('#doc').classList.add('big'); toast('글자를 크게 했습니다.'); }
+        else if (m === 'small') { $('#doc').classList.remove('big'); toast('글자를 작게 했습니다.'); }
+        else if (m === 'fav') toast('즐겨찾기는 브라우저 메뉴에서 추가해 주십시오.');
+        else if (m === 'preview') noPrinter();
+        else if (m === 'help') info('도움말', '<p><b>Q. 인쇄가 되지 않아요.</b><br>A. 프린터 연결 상태를 확인해 주십시오.</p><p><b>Q. 프린터가 없어요.</b><br>A. 가까운 주민센터를 방문해 주십시오.</p>');
+        else if (m === 'pdf') progressDialog('PDF로 저장', '위·변조 방지 바코드를 만드는 중입니다.', 2200, function () { finish(); });
+      });
+    });
+    st.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target.id !== 'bMore') menu.hidden = true; });
+  };
+
+  /* 6. 결과 */
+  function grade(ms) {
+    var s = ms / 1000;
+    if (s < 120) return ['담당 공무원급', '이 포털을 만든 분이라도 이보다 빠르긴 어려워요'];
+    if (s < 180) return ['민원 고수', '보안 프로그램 다섯 개쯤은 눈 감고 깔아요'];
+    if (s < 270) return ['평범한 시민', '딱 남들만큼 화가 났어요'];
+    if (s < 420) return ['주민센터 갈 뻔한 사람', '내일 오전 반차를 고민하고 있었죠?'];
+    return ['결국 주민센터행', '대기 인원 212명, 내 번호는 397번이에요'];
+  }
+  RENDER[6] = function (st) {
+    var ms = S.endMs, g = grade(ms);
+    var share = '증명서 한 장 떼는 데 ' + fmtKo(ms) + ' 걸렸다. 자동 로그아웃 ' + S.expiries + '번, 등급은 ' + g[0] + '. 너는 몇 분 걸려?';
+    var bh = S.newRecord ? '<span class="nr">새 기록</span>' + (S.prevBest ? ' · 이전 최고 ' + fmt(S.prevBest) : '') : '내 최고 기록 ' + fmt(S.prevBest);
+    st.innerHTML =
+      '<div class="res"><div class="k">거주사실 확인서 PDF 저장 완료</div><div class="tm2">' + fmt(ms) + '</div><div class="gr">' + g[0] + '</div><div class="gs">' + g[1] + '</div>' +
+      '<ul><li><b>' + S.expiries + '번</b>자동 로그아웃</li><li><b>벌점 ' + S.penalties + '번</b>(+' + Math.round(S.penaltyMs / 1000) + '초)</li><li><b class="s">' + (S.marketing ? '마케팅 수신에<br>동의했어요' : '마케팅 수신은<br>거절했어요') + '</b></li></ul>' +
+      '<div class="bst">' + bh + '</div>' +
+      '<div class="rb"><button class="btn" id="btnClose" type="button">닫기</button><button class="btn" id="btnAgain" type="button">다시 하기</button><button class="btn pri" id="btnShare" type="button">친구에게 보내기</button></div>' +
+      '<a class="lnk" href="/game/phishing/">보이스피싱 버티기도 해 보기</a></div>';
+    $('#btnShare').addEventListener('click', function () {
+      var url = location.origin + '/game/k-web/', b = this;
+      track('share', { tool: 'k-web' });
+      if (navigator.share) navigator.share({ text: share, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(share + '\n' + url).then(function () { b.textContent = '복사됨'; }, function () {});
+    });
+    $('#btnAgain').addEventListener('click', function () { stopAll(); resetState(); goStage(0); });
+    $('#btnClose').addEventListener('click', function () { st.hidden = true; });
+  };
+
+  resetState();
+  goStage(0);
+})();
+</script>
+</body>
+</html>

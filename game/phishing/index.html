@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>보이스피싱 버티기 — 실제 수법을 그대로 겪어 보기</title>
+<meta name="description" content="검사 사칭 전화부터 자녀 사칭 메신저까지, 실제 피해 사례 순서 그대로 폰 화면에서 겪어 보고 어디서 알아챌 수 있었는지 확인해요.">
+<meta property="og:title" content="이 전화, 끝까지 받으시겠어요?">
+<meta property="og:description" content="실제 보이스피싱 수법을 폰 화면 그대로 겪어 보세요.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://importants-app.com/game/phishing/">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YR3RMTS5JD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YR3RMTS5JD");</script>
+<style>
+/* VOICE 조용하고 서늘하게. 겁주는 장식 없이, 실제 숫자와 실제 화면으로 무섭게
+   IDEA  밤에 켠 휴대폰의 부재중 기록 — 수법 하나가 전화·문자 한 통
+   PICTURE 지금 울리고 있는 전화 한 통과, 아직 안 읽은 기록들
+   COLOUR 검정 바탕, 흰 글자, 경고 빨강 하나
+   LAYOUT 넓은 화면은 왼쪽 숫자·오른쪽 기록, 폰은 위아래 */
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:#0a0a0b;color:#ececee;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body{font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) max(5vw,20px) 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#8b8d94}
+.top a{text-decoration:none}.top a:hover{color:#fff}
+.k{font-size:14px;color:#ff453a;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.k i{width:8px;height:8px;border-radius:50%;background:#ff453a;animation:rec 1.6s ease-in-out infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font-size:clamp(34px,5.2vw,54px);line-height:1.12;font-weight:800;letter-spacing:-1.2px;text-wrap:balance}
+.lead{margin-top:18px;font-size:17px;color:#a4a6ad;max-width:30em}
+.meter{margin-top:40px;border-top:1px solid #26272b;padding-top:22px}
+.meter small{display:block;font-size:14px;color:#8b8d94}
+.meter .n{font-size:clamp(34px,4.6vw,48px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:-1px;margin-top:4px;white-space:nowrap}
+.meter .n b{color:#ff453a;font-weight:800}
+.meter .n b{display:inline-flex;vertical-align:bottom}
+.meter .n b i{display:inline-block;width:.6em;height:1.2em;line-height:1.2em;overflow:hidden;text-align:center;font-style:normal}.meter .n b i.c{width:.28em}
+.meter .n b i s{display:block;text-decoration:none;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.meter .n b i.f s{transition-duration:.22s}.meter .n b i s u{display:block;height:1.2em;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.meter .n b i s{transition:none}}
+.meter p{font-size:14px;color:#8b8d94;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.facts div{border-top:1px solid #26272b;padding-top:14px}
+.facts b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
+.facts span{display:block;font-size:13.5px;color:#8b8d94;margin-top:4px;line-height:1.45}
+.src{font-size:13px;color:#5e6068;margin-top:18px}
+
+/* 기록 */
+.log{background:#151517;border-radius:28px;padding:10px 0 8px;overflow:hidden}
+.log h2{font-size:15px;font-weight:600;color:#8b8d94;padding:12px 22px 8px;display:flex;justify-content:space-between}
+.row{display:flex;gap:14px;align-items:flex-start;padding:15px 22px;text-decoration:none;position:relative;border-top:1px solid #222326}
+.row:first-of-type{border-top:0}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:#2a2b30;display:grid;place-items:center;color:#9a9ca3}
+.tx{flex:1}
+.tx .nm{display:flex;justify-content:space-between;gap:10px;font-size:16.5px;font-weight:700;color:#fff}
+.tx .nm time{font-size:13px;font-weight:400;color:#7d7f86;white-space:nowrap}
+.tx .ch{font-size:13px;color:#7d7f86;margin-top:1px}
+.tx p{font-size:15px;color:#c3c5cb;margin-top:5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.live .tx .nm time{color:#ff453a;font-weight:600}
+.row.live .av{background:#3a1715;color:#ff6b61;animation:buzz 3.2s infinite}
+@keyframes buzz{0%,82%,100%{transform:none}84%{transform:translateX(-2px) rotate(-6deg)}86%{transform:translateX(2px) rotate(6deg)}88%{transform:translateX(-2px) rotate(-6deg)}90%{transform:translateX(2px) rotate(6deg)}92%{transform:none}}
+.row.live:hover{background:#1c1c1f}
+.go{display:inline-block;margin-top:12px;background:#ff453a;color:#fff;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px}
+.row.live2:hover{background:#1c1c1f}
+.row.live2 .av{color:#fff}
+.go2{display:inline-block;margin-top:10px;border:1px solid #3a3b40;color:#fff;font-weight:600;font-size:14.5px;padding:9px 16px;border-radius:12px}
+.row.soon{cursor:default}
+.row.soon .tx p{color:#6f7178}
+.row.soon .nm{color:#9a9ca3}
+.lock{font-size:12.5px;color:#6f7178;margin-top:6px}
+.log .ft{font-size:13px;color:#6f7178;padding:12px 22px 14px;border-top:1px solid #222326}
+
+.wrap>section:first-of-type{grid-column:1;grid-row:2}
+.log{grid-column:2;grid-row:2/4}
+.wrap{grid-template-rows:auto auto 1fr auto}
+.num{grid-column:1;grid-row:3;margin-top:-16px;align-self:start;position:sticky;top:24px}
+.how{grid-row:4}
+.how{grid-column:1/-1;border-top:1px solid #26272b;padding-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.how b{display:block;font-size:17px;margin-bottom:6px}
+.how p{font-size:15px;color:#a4a6ad}
+.how .tel{font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:34px}
+  .wrap>section,.log,.num,.how{grid-column:auto!important;grid-row:auto!important}
+  .num{margin-top:0;position:static}
+  .how{grid-template-columns:minmax(0,1fr);gap:22px}
+}
+@media (max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}.facts b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>보이스피싱 버티기</span><a href="/tools/">도구 모음</a></div>
+
+  <section>
+    <p class="k"><i></i>지금도 걸려 오는 전화</p>
+    <h1>이 전화, 끝까지 받으시겠어요?</h1>
+    <p class="lead">실제 피해자들이 속은 순서 그대로 폰 화면에서 겪어 봐요. 전화는 언제든 끊을 수 있어요. 끊지 못하면 통장이 비어요.</p>
+  </section>
+
+  <section class="log" aria-label="수법 목록">
+    <h2><span>최근 기록</span><span>읽지 않음 19</span></h2>
+    <a class="row live" href="play?s=prosecutor" data-s="prosecutor">
+      <span class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+      <span class="tx"><span class="nm">02-6914-○○○○<time>전화 오는 중</time></span><span class="ch">서울 · 검사 사칭</span><p>"○○지방검찰청 박○○ 수사관입니다. 본인 명의 통장이 사기 사건 증거물로 압수됐어요."</p><span class="go">전화 받기</span></span>
+    </a>
+    <a class="row live2" href="play?s=child" data-s="child">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">딸<time>2분 전</time></span><span class="ch">메신저 · 자녀 사칭</span><p>엄마 나 폰 액정 깨져서 수리 맡겼어. 이 번호로 문자해</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=parcel" data-s="parcel">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H7l-3 3z"/></svg></span>
+      <span class="tx"><span class="nm">070-4392-○○○○<time>14분 전</time></span><span class="ch">문자 · 택배 스미싱</span><p>[국제발신] 고객님 택배가 주소 불일치로 보관 중입니다. 주소 수정 https://kr-dlvr.top/t/8812</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=loan" data-s="loan">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H7l-3 3z"/></svg></span>
+      <span class="tx"><span class="nm">02-3471-○○○○<time>1시간 전</time></span><span class="ch">문자 · 저금리 대출</span><p>[Web발신] (광고) 정부지원 서민금융 저금리 대환대출 안내. 기존 고금리 대출을 최저 3.2%로 갈아타세요</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=stock" data-s="stock">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">VIP 수익 인증방 (412)<time>어제</time></span><span class="ch">단톡방 · 주식 리딩방</span><p>오늘 추천 종목 +38% 수익 인증 올라왔습니다. 다음 종목은 VIP방에서만 공개해요</p><span class="go2">채팅방 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=trade" data-s="trade">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">아이패드 판매자<time>어제</time></span><span class="ch">중고거래 · 가짜 안전결제</span><p>택배 거래만 돼요. 안전결제 링크 보내드릴게요, 거기서 결제하시면 돼요</p><span class="go2">채팅 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=card" data-s="card">
+      <span class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+      <span class="tx"><span class="nm">010-7731-○○○○<time>부재중</time></span><span class="ch">휴대전화 · 카드 배송 사칭</span><p>"카드 배송 기사입니다. ○○카드 신청하신 거 오늘 갖다 드리려고요."</p><span class="go2">전화 받기</span></span>
+    </a>
+    <a class="row live2" href="play?s=gov" data-s="gov">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">1661-○○○○<time>오늘</time></span><span class="ch">문자 · 정부지원금·환급금</span><p>[Web발신] [환급금 안내] 고객님 앞으로 미수령 환급금 384,270원이 확인되었습니다. 금일 신청 마감</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=overseas" data-s="overseas">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">070-4127-○○○○<time>오늘</time></span><span class="ch">문자 · 해외결제 승인</span><p>[Web발신] [해외결제] 978,000원 승인 완료. GLOBAL MALL. 본인 결제가 아닐 경우 즉시 신고 바랍니다</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=mail" data-s="mail">
+      <span class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+      <span class="tx"><span class="nm">02-3149-○○○○<time>부재중</time></span><span class="ch">서울 · 등기 우편 사칭</span><p>"○○우체국입니다. 등기 우편물이 두 번 배달되지 못해 오늘 반송될 예정입니다."</p><span class="go2">전화 받기</span></span>
+    </a>
+    <a class="row live2" href="play?s=kidnap" data-s="kidnap">
+      <span class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+      <span class="tx"><span class="nm">010-5528-○○○○<time>전화 오는 중</time></span><span class="ch">휴대전화 · 가족 납치 협박</span><p>"서연이 어머니 되시죠? 따님이 지금 저희랑 같이 있어요."</p><span class="go2">전화 받기</span></span>
+    </a>
+    <a class="row live2" href="play?s=friend" data-s="friend">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">지수<time>방금</time></span><span class="ch">메신저 · 지인 사칭 급전</span><p>야 바빠? 부탁 하나만 하자 ㅠ</p><span class="go2">채팅 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=romance" data-s="romance">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">대니얼<time>어젯밤</time></span><span class="ch">SNS 메시지 · 로맨스 스캠</span><p>봉사 계약이 끝나면 한국에 가서 꼭 당신을 만나고 싶어요</p><span class="go2">채팅 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=job" data-s="job">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">010-5928-○○○○<time>오늘</time></span><span class="ch">문자 · 부업 알바 팀 미션</span><p>재택 부업 안내드려요^^ 쇼핑몰 상품에 좋아요 누르고 캡처만 보내 주시면 건당 3,000원 드려요</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=mule" data-s="mule">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">010-3381-○○○○<time>어제</time></span><span class="ch">문자 · 고수익 알바</span><p>○○법무사무소 채용 담당 실장입니다. 고객 서류를 받아서 전달만 하시면 돼요. 일당 30만 원</p><span class="go2">문자 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=noshow" data-s="noshow">
+      <span class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+      <span class="tx"><span class="nm">010-5582-○○○○<time>가게 전화</time></span><span class="ch">휴대전화 · 공무원 사칭 노쇼</span><p>"○○구청 총무과 주무관입니다. 다음 주 행사 도시락 80개 주문하려고요."</p><span class="go2">전화 받기</span></span>
+    </a>
+    <a class="row live2" href="play?s=qr" data-s="qr">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></span>
+      <span class="tx"><span class="nm">공공자전거 대여소 1207<time>오늘</time></span><span class="ch">QR 스티커 · QR 큐싱</span><p>앱 설치 없이 QR로 바로 결제. 1시간 1,000원</p><span class="go2">QR 찍기</span></span>
+    </a>
+    <a class="row live2" href="play?s=abroad" data-s="abroad">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">글로벌잡 매칭<time>광고</time></span><span class="ch">SNS 광고 · 해외 고수익 취업</span><p>해외 IT 고객상담 모집. 월 650만 원, 경력·어학 무관, 항공권·숙소 제공</p><span class="go2">DM 보내기</span></span>
+    </a>
+    <a class="row live2" href="play?s=ticket" data-s="ticket">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.7 21l3.9-2.5c.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></span>
+      <span class="tx"><span class="nm">콘서트양도_정가<time>어제</time></span><span class="ch">양도 글 · 티켓 양도 사기</span><p>12월 20일 공연 2연석 정가에만 넘겨요. 먼저 입금하시는 분께 드릴게요</p><span class="go2">채팅 열기</span></span>
+    </a>
+    <a class="row live2" href="play?s=relief" data-s="relief">
+      <span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H7l-3 3z"/></svg></span>
+      <span class="tx"><span class="nm">02-6952-○○○○<time>오늘</time></span><span class="ch">문자 · 피해금 회수 사칭</span><p>[Web발신] [법무법인 ○○] 리딩방·보이스피싱 피해자 회수 안내. 고객님의 피해 건이 회수 대상으로 확인되었습니다</p><span class="go2">문자 열기</span></span>
+    </a>
+    <p class="ft">실제 피해 사례를 바탕으로 만들었어요.</p>
+  </section>
+
+  <section class="num">
+    <div class="meter">
+      <small>이 페이지를 연 지 <span id="el">0초</span></small>
+      <div class="n"><b id="won">0</b>원</div>
+      <p>그사이 보이스피싱으로 빠져나간 돈이에요. 2025년 피해액을 초 단위로 나눠 계산했어요.</p>
+    </div>
+
+    <div class="facts">
+      <div><b>1조 2,578억 원</b><span>2025년 피해액, 처음으로 1조 원을 넘었어요</span></div>
+      <div><b>5,384만 원</b><span>한 번 당하면 잃는 돈(평균)</span></div>
+      <div><b>78.6%</b><span>검찰·경찰·금감원 사칭 피해</span></div>
+    </div>
+    <p class="src">경찰청·금융감독원 자료(국회 정무위원회 손명수 의원실 분석)</p>
+  </section>
+
+  <section class="how">
+    <div><b>이미 보냈다면</b><p>바로 112나 돈을 보낸 은행 고객센터에 전화해 지급정지를 요청하세요.</p><p class="tel">112</p></div>
+    <div><b>앱을 깔았다면</b><p>그 폰으로는 전화하지 마세요. 다른 사람 폰으로 신고하고, 내 폰은 비행기 모드로 바꾸세요.</p></div>
+    <div><b>진짜인지 모르겠다면</b><p>전화를 끊고, 그 기관 대표번호를 직접 찾아 다시 거세요. 금융감독원 1332.</p><p class="tel">1332</p></div>
+  </section>
+</main>
+<script>
+{
+  const perSec = 1257800000000 / (365 * 86400);
+  const won = document.getElementById('won'), el = document.getElementById('el');
+  const t0 = performance.now();
+  const fmt = n => Math.floor(n).toLocaleString('ko-KR');
+  const tick = () => {
+    const s = (performance.now() - t0) / 1000;
+    const str = fmt(s * perSec);
+    if (str !== last) {
+      if (str.length !== last.length) won.innerHTML = [...str].map(ch => ch === ',' ? '<i class="c">,</i>' : '<i><s>' + STRIP + '</s></i>').join('');
+      last = str;
+      const slots = won.children;
+      [...str].forEach((ch, k) => {
+        if (ch === ',') return;
+        const sl = slots[k], st = sl.firstChild, d = +ch, cur = sl._d == null ? 0 : sl._d;
+        if (d === cur) return;
+        if (str.length - k <= 5) sl.classList.add('f');
+        const to = d > cur ? d : d + 10;
+        st.style.transform = 'translateY(' + (-1.2 * to) + 'em)';
+        sl._d = d;
+        if (to > 9) { clearTimeout(sl._t); sl._t = setTimeout(() => { st.style.transition = 'none'; st.style.transform = 'translateY(' + (-1.2 * d) + 'em)'; st.offsetHeight; st.style.transition = ''; }, sl.classList.contains('f') ? 240 : 520); }
+      });
+    }
+    const m = Math.floor(s / 60), r = Math.floor(s % 60);
+    el.textContent = m ? m + '분 ' + r + '초' : r + '초';
+  };
+  let last = '';
+  const STRIP = '01234567890123456789'.split('').map(d => '<u>' + d + '</u>').join('');
+  setInterval(tick, 250);
+  tick();
+  document.querySelectorAll('.row.live,.row.live2').forEach(a => a.addEventListener('click', () => { try { gtag('event', 'phishing_pick', { s: a.dataset.s }); } catch (e) {} }));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>보이스피싱 버티기 — 검사 사칭 전화</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YR3RMTS5JD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YR3RMTS5JD");</script>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;word-break:keep-all;
+  font-family:"SamsungOne Korean","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+#device{position:relative;width:100%;height:100%;overflow:hidden;background:#000;isolation:isolate}
+@media (min-width:600px) and (min-height:620px){
+  body{background:#0b0b0c}
+  #out{display:block}
+  #device{width:390px;height:min(844px,calc(100% - 44px));border-radius:44px;
+    box-shadow:0 0 0 10px #1b1c20,0 0 0 12px #34363c,0 40px 90px rgba(0,0,0,.35)}
+  #cam{display:block}
+}
+#out{display:none;position:fixed;top:22px;left:26px;color:#9a9ca3;font-size:14px;text-decoration:none}#out:hover{color:#fff}
+#cam{display:none;position:absolute;top:12px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#000;z-index:90;box-shadow:0 0 0 2px #111}
+
+/* 상태 표시줄(One UI) */
+#sb{position:absolute;top:0;left:0;right:0;height:calc(34px + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 8px) 20px 0;
+  display:flex;justify-content:space-between;align-items:flex-start;font-size:14px;font-weight:500;z-index:80;pointer-events:none;color:#fff;transition:color .2s}
+#device.light #sb{color:#111}
+#sb .l{display:flex;align-items:center;gap:6px}
+#sb .r{display:flex;align-items:center;gap:5px;font-size:12.5px}
+#pill{pointer-events:auto;cursor:pointer;display:none;align-items:center;gap:4px;background:#1db954;color:#fff;border-radius:11px;padding:1px 8px 1px 6px;font-size:12px;font-variant-numeric:tabular-nums}
+#device.oncall #pill{display:flex}
+#sb svg{display:block}
+#bat{background:currentColor;border-radius:8px;padding:0 5px;font-size:11.5px;font-weight:700;line-height:16px}
+#bat{color:#fff;background:#fff;color:#000}
+#device.light #bat{background:#111;color:#fff}
+#sb .l{font-size:15px}
+#nav{position:absolute;left:50%;bottom:8px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.55);z-index:80;pointer-events:none}
+#device.light #nav{background:rgba(0,0,0,.35)}
+
+.scr{position:absolute;inset:0;overflow:hidden}
+
+/* 수신 */
+.inc{background:#121417;color:#fff}
+.inc .n{position:absolute;top:132px;left:0;right:0;text-align:center;font-size:32px;letter-spacing:.3px}
+.inc .l{position:absolute;top:180px;left:0;right:0;text-align:center;font-size:16px;color:#aeb4bc}
+.inc .av{position:absolute;top:236px;left:50%;margin-left:-48px;width:96px;height:96px;border-radius:50%;background:#2a2e35;display:grid;place-items:center}
+.inc .sw{position:absolute;bottom:136px;left:0;right:0;display:flex;justify-content:space-between;padding:0 50px}
+.inc .c{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;border:0;cursor:pointer}
+.inc .c.ok{background:#1db954;animation:nud 1.6s ease-in-out infinite}
+.inc .c.no{background:#e8433b}
+@keyframes nud{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(8px)}90%{transform:translateX(-3px)}}
+.inc .hint{position:absolute;bottom:108px;left:0;right:0;display:flex;justify-content:space-between;padding:0 58px;font-size:12px;color:#8f959e}
+.inc .msg{position:absolute;bottom:46px;left:0;right:0;text-align:center;font-size:14px;color:#c4c9d0}
+
+/* 통화 중 */
+.call{background:#121417;color:#fff}
+.call .n{position:absolute;top:58px;left:0;right:0;text-align:center;font-size:26px}
+.call .t{position:absolute;top:96px;left:0;right:0;text-align:center;font-size:15px;color:#9aa0a8;font-variant-numeric:tabular-nums}
+.call .grid{position:absolute;left:30px;right:30px;bottom:136px;display:grid;grid-template-columns:repeat(3,1fr);row-gap:18px}
+.call .k{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:#c5cad1}
+.call .k i{width:58px;height:58px;border-radius:50%;background:#23272d;display:grid;place-items:center}
+.call .k.on i{background:#e9ebee}.call .k.on svg *{stroke:#111}
+.end{position:absolute;bottom:40px;left:50%;margin-left:-37px;width:74px;height:74px;border-radius:50%;background:#e8433b;display:grid;place-items:center;border:0;cursor:pointer;z-index:40}
+
+/* 자막·대답(게임 층) */
+#cap{position:absolute;left:16px;right:16px;top:150px;z-index:60;text-align:center;color:#fff;pointer-events:none;transition:opacity .2s}
+#cap small{display:block;font-size:13px;font-weight:500;opacity:.78;margin-bottom:3px}
+#cap p{font-size:19px;font-weight:600;line-height:1.48;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.55)}
+#cap.box{top:auto;bottom:128px;background:rgba(12,14,18,.88);border-radius:14px;padding:12px 14px}
+#cap.box p{font-size:17px;text-shadow:none}
+#cap.narr small{opacity:.6}
+#say{position:absolute;left:14px;right:14px;bottom:338px;z-index:61;display:flex;flex-direction:column;gap:6px}
+#say.low{bottom:128px}
+#say .lb{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#a7adb6;padding:0 4px 2px}
+#say .tb{height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;margin:0 4px 4px}
+#say .tb b{display:block;height:100%;background:#ff6a60;transform-origin:left}
+#say button{min-height:46px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px;font:inherit;font-size:15px;color:#fff;text-align:left;cursor:pointer}
+#say button:active{background:rgba(255,255,255,.16)}
+
+/* 문자 알림(헤드업) */
+#hu{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:85;background:#fff;color:#111;border-radius:22px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);transform:translateY(-220%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1);cursor:pointer}
+#hu.on{transform:none}
+#hu .a{display:flex;align-items:center;gap:6px;font-size:12px;color:#5b616b}
+#hu .a i{width:18px;height:18px;border-radius:50%;background:#3e91ff;display:grid;place-items:center}
+#hu b{display:block;font-size:15px;margin:4px 0 2px}
+#hu p{font-size:14px;line-height:1.4;color:#333}
+
+/* 삼성 인터넷 + 가짜 사이트 */
+.web{background:#fff;color:#1a1a1a}
+.web .url{position:absolute;top:calc(env(safe-area-inset-top) + 36px);left:10px;right:10px;height:40px;border-radius:20px;background:#f1f2f4;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:#333;z-index:3}
+.web .url .w{color:#d93025;font-size:11.5px;border:1px solid #d93025;border-radius:4px;padding:0 4px;white-space:nowrap}
+.web .url .tx{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.web .url .tx.typing:after{content:"";display:inline-block;width:1px;height:16px;background:#1a73e8;vertical-align:-3px;margin-left:1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.web .pg{position:absolute;top:calc(env(safe-area-inset-top) + 84px);left:0;right:0;bottom:0;overflow:auto}
+.web .bar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 82px);height:2px;background:#1a73e8;transform-origin:left;transform:scaleX(0);z-index:3}
+.web .bar.go{transition:transform 1.1s ease-out;transform:scaleX(1)}
+.fk .gnb{border-bottom:3px solid #173b7a;padding:10px 14px;display:flex;align-items:center;gap:9px}
+.fk .em{width:32px;height:32px;border-radius:50%;border:2px solid #173b7a;display:grid;place-items:center;font-size:10px;color:#173b7a;font-weight:800}
+.fk .gnb strong{font-size:17px;color:#173b7a;letter-spacing:-.5px;display:block}.fk .gnb span{font-size:11px;color:#666}
+.fk .menu{display:flex;background:#173b7a;color:#fff;font-size:13px}.fk .menu div{flex:1;text-align:center;padding:9px 0}.fk .menu .on{background:#0f2a5a;font-weight:700}
+.fk .bc{font-size:11px;color:#888;padding:10px 14px 4px}
+.fk h2{font-size:20px;padding:4px 14px 6px;letter-spacing:-.5px}
+.fk .note{margin:4px 14px 14px;font-size:12px;color:#555;line-height:1.55;background:#f5f6f8;border-left:3px solid #173b7a;padding:8px 10px}
+.fk label{display:block;margin:0 14px 5px;font-size:13px;font-weight:600}
+.fk input{display:block;width:calc(100% - 28px);margin:0 14px 12px;height:44px;border:1px solid #c6cad1;border-radius:0;padding:0 10px;font:inherit;font-size:16px;color:#111;background:#fff;-webkit-user-select:text;user-select:text}
+.fk input:focus{outline:2px solid #173b7a;outline-offset:-1px}
+.fk .rr{display:flex;gap:6px;margin:0 14px 12px;align-items:center}
+.fk .rr input{margin:0;flex:1;width:auto}
+.fk .btn{display:block;width:calc(100% - 28px);margin:6px 14px;height:48px;background:#173b7a;color:#fff;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.fk .btn:disabled{background:#9aa6bd}
+.fk .ft{font-size:10px;color:#999;padding:16px 14px 40px;margin-top:22px;border-top:1px solid #eee;line-height:1.6}
+
+/* PDF 영장 */
+.pdf{background:#3a3c41}
+.pdf .tb{position:absolute;top:calc(env(safe-area-inset-top) + 34px);left:0;right:0;height:46px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:14px;color:#333}
+.pdf .doc{position:absolute;top:calc(env(safe-area-inset-top) + 96px);left:14px;right:14px;background:#fdfdfa;box-shadow:0 3px 14px rgba(0,0,0,.45);padding:18px 16px 22px;
+  font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;color:#111;transform-origin:top center;animation:doc .5s ease-out}
+@keyframes doc{from{opacity:0;transform:scale(.96)}}
+.pdf .no{font-size:10px;color:#555}
+.pdf h1{text-align:center;font-size:23px;letter-spacing:10px;margin:8px 0 12px;font-weight:800}
+.pdf table{width:100%;border-collapse:collapse;font-size:11.5px}
+.pdf td{border:1px solid #333;padding:6px;vertical-align:top;line-height:1.45}
+.pdf td.h{width:70px;background:#f0f0ec;text-align:center;font-weight:700}
+.pdf .nm{font-size:15px;font-weight:800}
+.pdf .p{font-size:11px;line-height:1.65;margin-top:10px}
+.pdf .sig{margin-top:16px;text-align:right;font-size:13px;font-weight:700;line-height:1.6;padding-right:74px;position:relative}
+.pdf .seal{position:absolute;right:0;top:-14px;width:62px;height:62px;border:3px solid rgba(200,20,30,.8);color:rgba(200,20,30,.85);font-size:11px;line-height:1.25;display:grid;place-items:center;text-align:center;transform:rotate(-6deg);font-weight:800}
+
+/* 삼성 악성 앱 차단 */
+.blk{background:#000;color:#fff}
+.blk .ic{width:44px;height:44px;border-radius:50%;background:#e9e9e9;color:#000;display:grid;place-items:center;font-weight:900;font-size:24px;position:absolute;top:96px;left:50%;margin-left:-22px}
+.blk h1{position:absolute;top:160px;left:0;right:0;text-align:center;font-size:30px;font-weight:400}
+.blk .w{position:absolute;top:226px;left:28px;right:28px;color:#ff3b30;font-size:20px;line-height:1.45;text-align:center}
+.blk .n{position:absolute;top:320px;left:28px;right:28px;font-size:14px;line-height:1.7;color:#ddd}.blk .n b{display:block;font-size:16px;color:#fff;margin-bottom:6px}.blk .n .r{color:#ff3b30}
+.blk .ok{position:absolute;bottom:40px;left:40px;right:40px;height:50px;border-radius:25px;background:#3e91ff;color:#fff;border:0;font:inherit;font-size:16px;cursor:pointer}
+
+/* 설정 — 보안 위험 자동 차단 (A36 실제 화면 기준) */
+.set{background:#f2f2f6;color:#111}
+.set .hd{position:absolute;top:calc(env(safe-area-inset-top) + 52px);left:0;right:0;padding:0 22px 0 26px;display:flex;align-items:center;gap:20px;font-size:21px;font-weight:700;letter-spacing:-.3px}
+.set .hd i{margin-left:auto;font-style:normal;font-size:20px;color:#333}
+.set .sw{position:absolute;top:calc(env(safe-area-inset-top) + 102px);left:10px;right:10px;height:52px;border-radius:26px;background:#fcfcfe;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 29px;font-size:16.5px;font-weight:700}
+.set .tg{width:33px;height:20px;border-radius:10px;background:#3e91ff;position:relative;flex:none;border:0;cursor:pointer;transition:background .2s}
+.set .tg:after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:right .2s}
+.set .tg.off{background:#fff;box-shadow:inset 0 0 0 2px #8e9096}.set .tg.off:after{right:15px;background:#8e9096}
+.set .bd{position:absolute;top:calc(env(safe-area-inset-top) + 172px);left:23px;right:23px;font-size:14px;line-height:1.55;color:#333}
+.set .bd b{display:block;font-size:15px;color:#111;margin:16px 0 3px}
+.set .bd .lead{display:flex;gap:6px}.set .bd .lead i{flex:none;width:20px;height:20px;border-radius:6px;background:#3e7bff;display:grid;place-items:center;margin-top:1px}
+/* 문자(삼성 메시지) */
+.sms{background:#fff;color:#111}
+.sms .hd{position:absolute;top:calc(env(safe-area-inset-top) + 40px);left:0;right:0;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:18px;font-weight:600}
+.sms .lst{position:absolute;top:calc(env(safe-area-inset-top) + 86px);left:0;right:0;bottom:76px;overflow:auto;padding:8px 12px}
+.sms .d{text-align:center;font-size:12px;color:#8a8f97;margin:10px 0}
+.sms .m{max-width:80%;background:#f1f1f3;border-radius:18px;padding:10px 14px;font-size:15.5px;line-height:1.45;margin:4px 0;animation:pop .25s ease-out}
+.sms .m.me{margin-left:auto;background:#3e91ff;color:#fff}
+.sms .m a{color:#1a5fd1;text-decoration:underline;cursor:pointer}
+.sms .tm{font-size:11px;color:#9a9fa7;margin:0 4px 6px}.sms .tm.me{text-align:right}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.sms .in{position:absolute;left:10px;right:10px;bottom:22px;height:46px;border-radius:23px;background:#f1f1f3;display:flex;align-items:center;padding:0 16px;font-size:15px;color:#8a8f97}
+
+/* 가짜 택배 사이트 */
+.pc{font-family:inherit;color:#222}
+.pc .gnb{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e6e6e6}
+.pc .gnb b{font-size:18px;color:#0b6e4f;letter-spacing:-.5px}.pc .gnb span{font-size:12px;color:#888}
+.pc h2{font-size:19px;padding:16px 16px 4px;letter-spacing:-.4px}
+.pc .inv{font-size:13px;color:#666;padding:0 16px 12px}
+.pc .trk{margin:0 16px;border-top:2px solid #222}
+.pc .trk div{display:flex;justify-content:space-between;font-size:13px;padding:10px 2px;border-bottom:1px solid #eee}.pc .trk div span:last-child{color:#888}
+.pc .trk .warn{color:#d12b2b;font-weight:700}.pc .trk .warn span:last-child{color:#d12b2b}
+.pc .msg2{margin:14px 16px;font-size:13px;line-height:1.6;color:#444;background:#f6f6f6;padding:10px 12px}
+.pc label{display:block;margin:12px 16px 5px;font-size:13px;font-weight:700}
+.pc .in{margin:0 16px;height:44px;border:1px solid #ccc;display:flex;align-items:center;padding:0 10px;font-size:15px;color:#111;background:#fff}
+.pc .in.e{color:#aaa}
+.pc .row2{display:flex;gap:8px;margin:0 16px}.pc .row2 .in{margin:0;flex:1}
+.pc .btn{display:block;width:calc(100% - 32px);margin:18px 16px 8px;height:50px;border:0;background:#0b6e4f;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.pc .btn:disabled{background:#a8c7bb}
+.pc .fee{margin:14px 16px 0;display:flex;justify-content:space-between;font-size:15px;padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee}.pc .fee b{color:#0b6e4f}
+.pc .ft{font-size:10px;color:#aaa;padding:24px 16px 120px;line-height:1.6}
+.af{position:absolute;left:0;right:0;bottom:0;background:#eef0f3;border-top:1px solid #d9dce1;padding:10px 12px 26px;z-index:6;display:flex;gap:8px;overflow-x:auto}
+.af button{flex:none;border:1px solid #c9cdd3;background:#fff;border-radius:18px;padding:8px 14px;font:inherit;font-size:14px;color:#111;cursor:pointer;display:flex;align-items:center;gap:6px}
+.af button small{color:#666;font-size:12.5px}
+.otpbox{display:flex;gap:6px;margin:0 16px}.otpbox span{flex:1;height:48px;border:1px solid #ccc;display:grid;place-items:center;font-size:20px;font-weight:700}
+.tmr{font-size:13px;color:#d12b2b;margin:8px 16px 0}
+/* 쇼핑 앱 주문 상세(안전한 확인) */
+.shop{background:#f4f5f7;color:#111}
+.shop .hd{position:absolute;top:calc(env(safe-area-inset-top) + 40px);left:0;right:0;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:18px;font-weight:700}
+.shop .cd{position:absolute;left:12px;right:12px;background:#fff;border-radius:16px;padding:16px}
+.shop .cd small{font-size:13px;color:#777}.shop .cd b{display:block;font-size:20px;margin:4px 0 2px}.shop .cd p{font-size:14px;color:#555;line-height:1.5}
+.shop .tl div{display:flex;justify-content:space-between;font-size:14px;padding:9px 0;border-top:1px solid #f0f0f0}.shop .tl div span:last-child{color:#888}
+/* 단체 채팅방 */
+.grp{background:#eef1f5;color:#111}
+.grp .hd{position:absolute;top:calc(env(safe-area-inset-top) + 34px);left:0;right:0;height:50px;background:#eef1f5;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:16.5px;font-weight:700;z-index:2}
+.grp .hd small{font-weight:400;color:#777;font-size:14px}
+.grp .lst{position:absolute;top:calc(env(safe-area-inset-top) + 86px);left:0;right:0;bottom:70px;overflow:auto;padding:6px 10px}
+.grp .gm{display:flex;gap:8px;margin:8px 0;animation:pop .25s ease-out}
+.grp .gm .pf{flex:none;width:36px;height:36px;border-radius:14px;background:#c3cad4;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:700}
+.grp .gm .bd{max-width:76%}.grp .gm .nm{font-size:12.5px;color:#555;margin-bottom:3px}
+.grp .gm .bb{background:#fff;border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:15px;line-height:1.45}
+.grp .gm.me{justify-content:flex-end}.grp .gm.me .bb{background:#3e7bff;color:#fff;border-radius:16px 4px 16px 16px}
+.grp .gm .t{font-size:11px;color:#888;margin-top:3px}
+.grp .gm .bb a{color:#1a5fd1;text-decoration:underline;cursor:pointer}
+.grp .shot{width:190px;background:#fff;border-radius:10px;padding:10px;border:1px solid #e2e5ea}
+.grp .shot small{display:block;font-size:11px;color:#888}.grp .shot b{display:block;font-size:19px;color:#e0313a;margin:2px 0}.grp .shot i{display:block;font-style:normal;font-size:12px;color:#e0313a}
+.grp .shot svg{display:block;margin-top:6px}
+.grp .in{position:absolute;left:10px;right:10px;bottom:16px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:15px;color:#999}
+/* 가짜 거래 앱 */
+.tr{color:#111}
+.tr .top{padding:16px 16px 6px}.tr .top small{font-size:13px;color:#777}.tr .top b{display:block;font-size:30px;margin:2px 0;font-variant-numeric:tabular-nums}
+.tr .up{color:#e0313a;font-size:15px;font-weight:700}
+.tr .tabs2{display:flex;gap:18px;padding:10px 16px 0;border-bottom:1px solid #eee;font-size:14px;color:#999}.tr .tabs2 .on{color:#111;font-weight:700;border-bottom:2px solid #111;padding-bottom:8px}
+.tr .hold{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f2f2f2;font-size:15px}.tr .hold span:last-child{text-align:right;color:#e0313a;font-weight:600}.tr .hold small{display:block;font-size:12px;color:#999;font-weight:400}
+.tr .acts{display:flex;gap:8px;padding:14px 16px}.tr .acts button{flex:1;height:48px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#f1f2f4;color:#111}
+.tr .acts button.p{background:#e0313a;color:#fff}
+.tr .acct{margin:14px 16px;border:1px solid #e5e5e5;padding:14px;font-size:14px;line-height:1.8}.tr .acct b{font-size:16px}
+.tr .warn2{margin:14px 16px;background:#fff4f4;border:1px solid #f3c4c4;color:#b42020;padding:12px;font-size:14px;line-height:1.6}
+/* 중고거래 물건 카드 */
+.item{position:absolute;top:calc(env(safe-area-inset-top) + 84px);left:0;right:0;background:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #e5e7eb;z-index:2}
+.item i{width:44px;height:44px;border-radius:8px;background:#cfd5dc;flex:none;position:relative}.item i:after{content:"";position:absolute;inset:8px 11px;border-radius:3px;background:#2b2f36}
+.item b{display:block;font-size:14px}.item span{font-size:14px;font-weight:700}.item small{font-size:12px;color:#888;margin-left:6px;font-weight:400}
+.grp.trade .lst{top:calc(env(safe-area-inset-top) + 150px)}
+.sp .steps{display:flex;margin:6px 16px 0;font-size:12px;color:#999;gap:4px}.sp .steps span{flex:1;text-align:center;padding:8px 0;border-bottom:3px solid #eee}.sp .steps .on{color:#2d63e8;border-color:#2d63e8;font-weight:700}
+/* 사진 고르기(갤러리 시트) */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:14px 14px 30px;z-index:20;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .gt{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;padding:0 4px 12px}
+.sheet .gt button{border:0;background:none;font:inherit;font-size:15px;color:#3e91ff;font-weight:700;cursor:pointer}
+.sheet .gt button:disabled{color:#b5b8be}
+.sheet .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.sheet .ph{aspect-ratio:1;position:relative;cursor:pointer;overflow:hidden;background:#d9dde3}
+.sheet .ph.sel:after{content:attr(data-n);position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#3e91ff;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+.pv{position:absolute;inset:0}
+.pv.idc{background:#e7eef3;padding:16% 10%}
+.pv.idc i{position:absolute;left:10%;top:30%;width:30%;height:46%;background:#b9c3cc}
+.pv.idc b{position:absolute;left:46%;top:18%;font-size:9px;color:#33475b;font-weight:800;letter-spacing:1px}
+.pv.idc u{position:absolute;left:46%;height:4px;background:#9fb0bf;text-decoration:none}
+.pv.cdf{background:#2c3440}.pv.cdf i{position:absolute;left:14%;top:30%;width:20%;height:16%;border-radius:3px;background:#c9a958}
+.pv.cdf b{position:absolute;left:14%;bottom:22%;font-size:9px;color:#dfe3e8;letter-spacing:1px;font-weight:600}
+.pv.cdb{background:#2c3440}.pv.cdb i{position:absolute;left:0;right:0;top:20%;height:16%;background:#111}.pv.cdb b{position:absolute;right:12%;top:50%;width:40%;height:12%;background:#e9e9e9}
+.pv.p1{background:#8fa7b8}.pv.p2{background:#c3b59a}.pv.p3{background:#6d7f6a}.pv.p4{background:#a49aa8}.pv.p5{background:#b8a08c}
+.pv.p1:after,.pv.p3:after,.pv.p5:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:rgba(0,0,0,.18)}
+.sms .m.img{padding:3px;background:none;display:flex;gap:3px}
+.sms .m.img span{position:relative;width:96px;height:72px;border-radius:12px;overflow:hidden;display:block}
+/* 안드로이드 설치 대화상자 */
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;padding:0 10px 22px;z-index:20}
+.dlg .bx{width:100%;background:#fff;border-radius:26px;padding:22px 22px 10px;color:#111}
+.dlg .bx .ti{font-size:17px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.dlg .bx .ti i{width:36px;height:36px;border-radius:10px;background:#e8eef7;display:grid;place-items:center;flex:none}
+.dlg .bx p{font-size:14.5px;line-height:1.55;color:#444}
+.dlg .bx .bb{display:flex;margin-top:14px}
+.dlg .bx .bb button{flex:1;height:46px;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:#111;cursor:pointer;border-radius:12px}
+.dlg .bx .bb button:active{background:#f1f1f3}
+.dlg .bx .bar2{height:4px;border-radius:2px;background:#e5e7eb;margin:14px 0 8px;overflow:hidden}.dlg .bx .bar2 b{display:block;height:100%;width:0;background:#3e91ff;transition:width 2.2s linear}
+/* 잠긴 듯한 화면 + 알림이 쏟아짐 */
+.nt{background:#0e0f12;color:#fff}
+.nt .ls{position:absolute;top:calc(env(safe-area-inset-top) + 90px);left:0;right:0;text-align:center}
+.nt .ls b{display:block;font-size:64px;font-weight:300;letter-spacing:-1px}.nt .ls span{font-size:15px;color:#aeb2b9}
+.nt .q{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 230px);display:flex;flex-direction:column;gap:8px}
+.nt .q div{background:rgba(255,255,255,.12);border-radius:20px;padding:11px 14px;animation:pop .3s ease-out}
+.nt .q div small{display:block;font-size:12px;color:#aeb2b9}.nt .q div b{display:block;font-size:14.5px;font-weight:600;margin-top:2px}.nt .q div p{font-size:13.5px;color:#d6d9de;margin-top:1px;line-height:1.4}
+/* 은행 앱(원격제어 중) */
+.bank{background:#fff;color:#191f28}
+.bank .hd{position:absolute;top:calc(env(safe-area-inset-top) + 40px);left:0;right:0;text-align:center;font-size:17px;font-weight:700}
+.bank .bd{position:absolute;top:calc(env(safe-area-inset-top) + 90px);left:22px;right:22px}
+.bank small{font-size:13px;color:#6b7684}
+.bank .bal{font-size:28px;font-weight:700;margin:4px 0 22px;font-variant-numeric:tabular-nums}
+.bank .f{border-bottom:1px solid #e5e8eb;padding:12px 0}.bank .f div{font-size:19px;font-weight:600;margin-top:3px;min-height:26px;font-variant-numeric:tabular-nums}
+.bank .go{margin-top:24px;height:54px;border-radius:14px;background:#3182f6;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700;position:relative}
+.bank .tap{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #f04452;background:rgba(240,68,82,.25);z-index:5;transition:left .5s,top .5s;pointer-events:none}
+.bank .ok{position:absolute;inset:0;background:#fff;display:grid;place-items:center;text-align:center;font-size:20px;font-weight:700}
+.rc{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 30px;background:#191f28;color:#fff;z-index:6}
+.rc b{display:block;font-size:16px}.rc span{font-size:13px;color:#c5cbd3}
+#device.glitch .scr{animation:gl .3s steps(2) 2}
+@keyframes gl{50%{transform:translateX(3px);filter:contrast(1.6)}}
+
+/* 결과 */
+.res{background:#fff;color:#191f28;overflow:auto}
+.res .hd{padding:calc(env(safe-area-inset-top) + 44px) 18px 0;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700}
+.res .acc{padding:16px 22px 14px}.res .acc small{font-size:13px;color:#6b7684}.res .acc .bal{font-size:30px;font-weight:700;margin-top:4px}
+.res .tabs{display:flex;gap:18px;padding:0 22px;border-bottom:1px solid #e5e8eb;font-size:15px;color:#8b95a1}.res .tabs .on{color:#191f28;font-weight:700;border-bottom:2px solid #191f28;padding-bottom:10px}
+.res .dd{font-size:13px;color:#8b95a1;padding:16px 22px 4px}
+.res .tx{display:flex;justify-content:space-between;gap:10px;padding:12px 22px}.res .tx b{font-size:16px;font-weight:600;display:block}.res .tx span{font-size:13px;color:#8b95a1}
+.res .m{text-align:right;white-space:nowrap}.res .m .o{font-size:16px;font-weight:600}.res .m .o.red{color:#f04452}.res .m span{display:block}
+.res .sum{margin:18px 14px 0;background:#191f28;color:#fff;border-radius:20px;padding:20px 18px}
+.res .sum small{font-size:13px;color:#ff8a94}.res .sum.safe small{color:#7ee2a8}
+.res .sum b{display:block;font-size:22px;margin:4px 0 6px;line-height:1.35}.res .sum p{font-size:14px;color:#c5cbd3;line-height:1.55}
+.res h3{font-size:17px;margin:26px 22px 8px}
+.res .mo{margin:0 14px 8px;border:1px solid #e5e8eb;border-radius:16px;padding:14px 16px}
+.res .mo small{font-size:12px;color:#8b95a1}.res .mo b{display:block;font-size:15px;margin:3px 0 5px}.res .mo p{font-size:14px;color:#4e5968;line-height:1.55}
+.res .mo.miss b:before{content:"놓친 단서 · ";color:#f04452}.res .mo.hit b:before{content:"알아챈 단서 · ";color:#12a150}
+.res .bt{display:flex;gap:8px;margin:20px 14px 0}.res .bt button{flex:1;height:52px;border-radius:14px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.res .bt .a{background:#191f28;color:#fff}.res .bt .b{background:#f2f4f6;color:#191f28}
+.res .help{margin:22px 22px 60px;font-size:13px;color:#6b7684;line-height:1.7}
+.res .help b{color:#191f28}
+
+/* 시작 */
+.st{background:#121417;color:#fff;text-align:center}
+.st .k{position:absolute;top:120px;left:0;right:0;font-size:13px;color:#ff7b72;font-weight:600}
+.st h1{position:absolute;top:146px;left:24px;right:24px;font-size:30px;line-height:1.3;font-weight:800}
+.st p{position:absolute;top:240px;left:32px;right:32px;font-size:15px;line-height:1.6;color:#b9bec6}
+.st .go{position:absolute;bottom:120px;left:30px;right:30px;height:56px;border-radius:16px;border:0;background:#fff;color:#111;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.st small{position:absolute;bottom:80px;left:0;right:0;font-size:12.5px;color:#7e848d}
+.blink{animation:bk .9s ease-in-out 2}
+@keyframes bk{50%{background:#e8433b}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a id="out" href="./">‹ 다른 수법</a>
+<div id="device">
+  <div id="cam"></div>
+  <div id="sb"><div class="l"><span id="pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span id="pillT">00:00</span></span><span id="clk">2:03</span></div>
+    <div class="r"><svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".6"/><rect x="4" y="5" width="3" height="6" rx=".6"/><rect x="8" y="2.5" width="3" height="8.5" rx=".6"/><rect x="12" y="0" width="3" height="11" rx=".6"/></svg><span>LTE</span><span id="bat">78</span></div></div>
+  <div id="stage"></div>
+  <div id="cap" hidden></div>
+  <div id="say" hidden></div>
+  <div id="hu"><div class="a"><i><svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16v12H7l-3 3z"/></svg></i><span id="huApp">메시지</span><span>· 지금</span></div><b id="huT"></b><p id="huB"></p></div>
+  <div id="nav"></div>
+</div>
+<script>
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var dev = $('#device'), stage = $('#stage'), cap = $('#cap'), say = $('#say');
+var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var wait = function (ms) { return new Promise(function (r) { setTimeout(r, RM ? Math.min(ms, 200) : ms); }); };
+var track = function (n, p) { try { if (window.gtag) window.gtag('event', n, p || {}); } catch (e) {} };
+function h(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* 게임 안 시계: 오후 2:03 에서 시작, 장면마다 앞으로 감 */
+var clock = 14 * 60 + 3;
+function setClock(m) { clock = m; var hh = Math.floor(m / 60), mm = m % 60; $('#clk').textContent = ((hh % 12) || 12) + ':' + String(mm).padStart(2, '0'); }
+function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+
+/* 장면 바꾸기 */
+function show(el, light) { stage.innerHTML = ''; stage.appendChild(el); dev.classList.toggle('light', !!light); return el; }
+
+/* 통화 상태(통화 화면 밖에서는 초록 알약) */
+var callT0 = 0, callTick = null, onHang = null;
+function callOn() { var was = dev.classList.contains('oncall'); if (!was) { if (!answered) ringback(); lineNoise(true); } answered = false; callT0 = Date.now(); dev.classList.add('oncall'); clearInterval(callTick); callTick = setInterval(function () { var s = Math.floor((Date.now() - callT0) / 1000) + 74; var t = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); $('#pillT').textContent = t; var ct = $('.call .t'); if (ct) ct.textContent = t; }, 500); }
+$('#pill').addEventListener('click', function (e) {
+  e.stopPropagation();
+  if ($('#callOv') || !dev.classList.contains('oncall')) return;
+  var ov = sceneCallEl('02-6914-○○○○'); ov.id = 'callOv'; ov.style.zIndex = 70;
+  ov.insertAdjacentHTML('beforeend', '<button type="button" class="ovb" style="position:absolute;top:calc(env(safe-area-inset-top) + 40px);left:12px;background:none;border:0;color:#fff;cursor:pointer">' + ICON.back + '</button>');
+  dev.appendChild(ov);
+  $('.ovb', ov).onclick = function (ev) { ev.stopPropagation(); ov.remove(); };
+  $('.end', ov).onclick = function (ev) { ev.stopPropagation(); ov.remove(); hangup(); };
+});
+function callOff() { var o = document.getElementById('callOv'); if (o) o.remove(); voStop(); if (dev.classList.contains('oncall')) { lineNoise(false); beeps(3); } dev.classList.remove('oncall'); clearInterval(callTick); }
+
+/* 끊기 — 통화 중 어디서든 */
+function Hangup() { this.hangup = true; }
+var hangReject = null;
+/* 사기 흐름 중에 끊으면 그 편의 안전 결말로 간다. 결말 안의 확인 전화(카드사·112 등)에서 끊으면 통화만 끝내고 이어 간다 */
+var scamOn = false;
+function hangup() {
+  if (!scamOn) { callOff(); if (skip) { var s = skip; skip = null; s(); } return; }
+  if (hangReject) { var r = hangReject; hangReject = null; scamOn = false; r(new Hangup()); }
+}
+function guard(p) { return new Promise(function (res, rej) { hangReject = rej; p.then(function (v) { if (hangReject === rej) hangReject = null; res(v); }, rej); }); }
+
+/* 자막: 상대 말 / 상황 설명 */
+var skip = null;
+dev.addEventListener('click', function (e) { if (skip && !e.target.closest('button,input,a,.c,#hu')) { var s = skip; skip = null; s(); } });
+function line(who, text, ms, opt) {
+  opt = opt || {};
+  cap.className = (opt.box ? 'box ' : '') + (who ? '' : 'narr'); cap.style.bottom = '';
+  cap.innerHTML = (who ? '<small>' + esc(who) + '</small>' : (opt.k ? '<small>' + esc(opt.k) + '</small>' : '')) + '<p>' + text + '</p>';
+  cap.hidden = false;
+  var t = ms || Math.max(2400, 800 + text.replace(/<[^>]+>/g, '').length * 100);
+  /* 사기범 대사 목소리: S.vo 에 같은 문장이 있으면 vo/<id>/<번호>.mp3 를 튼다.
+     iOS 는 터치 없이 새 Audio 를 못 틀어서, 시작 버튼 때 열어 둔 WebAudio 로 튼다 */
+  if (who) lastWho = who;
+  var vk = opt.vo || ((who && S.vo && S.vo.indexOf(text) >= 0) ? S.id + '/' + S.vo.indexOf(text) : '');
+  var vi = (vk && ac) ? 1 : -1;
+  voStop();
+  return guard(new Promise(function (r) {
+    var done = function () { skip = null; voStop(); r(); }; skip = done;
+    var go = function () { if (skip === done) done(); };
+    if (vi < 0) { setTimeout(go, RM ? t * 1.6 : t); return; }
+    if (ac.state !== 'running') try { ac.resume(); } catch (e) {}
+    voBuf(vk).then(function (buf) {
+      if (skip !== done) return;
+      var src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1; src.buffer = buf; src.connect(g); g.connect(ac.destination);
+      src.onended = function () { if (curVoice === src) { curVoice = null; setTimeout(go, RM ? 1600 : 1100); } };
+      curVoice = src; src.start();
+    }).catch(function () { setTimeout(go, t); });
+    setTimeout(go, t * 3 + 4000);
+  }));
+}
+var VOB = {};
+function voBuf(k) {
+  if (!VOB[k]) VOB[k] = fetch('vo/' + k + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function (b) { return new Promise(function (res, rej) { ac.decodeAudioData(b, res, rej); }); });
+  return VOB[k];
+}
+function voStop() { if (curVoice) { var v = curVoice; curVoice = null; try { v.stop(); } catch (e) {} } }
+function clearCap() { cap.hidden = true; cap.style.bottom = ''; }
+
+/* 내가 할 말 고르기 — 시간이 지나면 머뭇거리다 첫 번째로 넘어감 */
+function ask(opts, sec, low, extra) {
+  say.className = low ? 'low' : '';
+  say.innerHTML = '<div class="lb"><span>내가 할 말</span><span id="sec"></span></div>' + (sec ? '<div class="tb"><b></b></div>' : '');
+  return guard(new Promise(function (r, rj) {
+    var timer = null;
+    /* 사기범과 이야기하는 첫 선택에서 '약 올리기'도 고를 수 있다 → 보복 결말 */
+    var tIdx = -1, onc = dev.classList.contains('oncall'), chat = $('.sms .lst, .grp .lst', stage);
+    if (scamOn && !tauntUsed && !S.noTaunt && (onc || chat) && opts.length <= 3 && opts.some(function (o) { return /^["“]/.test(o); })) {
+      tauntUsed = true; tIdx = opts.length;
+      opts = opts.concat([onc ? '"사기 치시는 거 다 알아요. 이 번호 신고할게요ㅋㅋ"' : '"사기꾼이시죠? 다 캡처해서 신고할게요ㅋㅋ"']);
+    }
+    opts.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+      b.onclick = function (e) { e.stopPropagation(); fin(i); }; say.appendChild(b);
+    });
+    var done = false;
+    function fin(i) { if (done) return; done = true; clearInterval(timer); lastHang = i >= 0 && /^\[끊고|끊는다$/.test(opts[i] || ''); say.hidden = true; var sl2 = $('.sms .lst, .grp .lst', stage); if (sl2) sl2.style.bottom = ''; if (i === tIdx && i >= 0) return rj(new Taunt()); r(i); }
+    if (extra) extra(fin);
+    say.hidden = false;
+    if (!cap.hidden && cap.classList.contains('box') && low) cap.style.bottom = (say.offsetHeight + 140) + 'px';
+    var sl = $('.sms .lst, .grp .lst', stage); if (sl) { sl.style.bottom = (say.offsetHeight + 136) + 'px'; sl.scrollTop = sl.scrollHeight; }
+    if (sec) {
+      var t0 = Date.now(), bar = $('.tb b', say), lab = $('#sec');
+      timer = setInterval(function () { var left = sec - (Date.now() - t0) / 1000; if (left <= 0) { fin(-1); return; } bar.style.transform = 'scaleX(' + left / sec + ')'; lab.textContent = Math.ceil(left) + '초'; }, 100);
+    }
+  })).catch(function (e) { say.hidden = true; throw e; });
+}
+
+/* 문자 알림 */
+var huTok = 0, huT = null;
+function headsUp(app, title, body) {
+  $('#huApp').textContent = app; $('#huT').textContent = title; $('#huB').textContent = body;
+  var hu = $('#hu'); hu.classList.add('on'); play(/은행|카드/.test(app) ? 'bank' : 'sms'); if (navigator.vibrate) navigator.vibrate(120);
+  /* 실제 폰처럼 알림은 몇 초 뒤 위로 올라가 사라진다(누르면 바로 열림) */
+  var tok = ++huTok; clearTimeout(huT);
+  return new Promise(function (r) {
+    var close = function () { if (tok !== huTok) return r(); clearTimeout(huT); hu.classList.remove('on'); hu.onclick = null; r(); };
+    hu.onclick = function (e) { e.stopPropagation(); close(); };
+    /* 안 누르면 알림만 올라가고, 다음으로는 '열기' 선택지를 눌러야 넘어간다 */
+    huT = setTimeout(function () {
+      if (tok !== huTok) return;
+      hu.classList.remove('on'); hu.onclick = null;
+      if (!say.hidden) return r();
+      ask([app === '메시지' ? '[문자 열기]' : '[' + app + ' 알림 열기]']).then(function () { r(); }, function () {});
+    }, (RM ? 9000 : 6000) + Math.min(4000, body.length * 45));
+  });
+}
+
+var ICON = {
+  user: '<svg width="48" height="48" viewBox="0 0 24 24" fill="#8b919a"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z"/></svg>',
+  end: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M3 14.5c5-5 13-5 18 0l-2.2 2.4-3.6-1.4v-2.6c-2-.7-4.4-.7-6.4 0v2.6l-3.6 1.4z"/></svg>',
+  ph: '<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+var KEYS = [
+  ['녹음', '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="#fff"/>'],
+  ['영상통화', '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 10.5 21 7v10l-6-3.5"/>'],
+  ['블루투스', '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'],
+  ['스피커', '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'],
+  ['소리 끔', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>'],
+  ['키패드', '']
+];
+
+/* ── 장면들 ── */
+function sceneStart() {
+  callOff(); setClock(S.t0);
+  var el = show(h('<div class="scr st"><p class="k">보이스피싱 버티기</p><h1>' + S.title + '</h1><p>' + S.intro + '</p><button class="go" type="button">시작</button><small>소리를 켜면 더 실감 나요</small></div>'));
+  return new Promise(function (r) { $('.go', el).onclick = function () { sndUnlock(); r(); }; });
+}
+function sceneIncoming(num, loc) {
+  var el = show(h('<div class="scr inc"><div class="n">' + num + '</div><div class="l">' + loc + '</div><div class="av">' + ICON.user + '</div>' +
+    '<div class="sw"><button class="c no" type="button" aria-label="거절">' + ICON.end + '</button><button class="c ok" type="button" aria-label="받기">' + ICON.ph + '</button></div>' +
+    '<div class="hint"><span>‹‹ 밀어서 거절</span><span>밀어서 받기 ››</span></div><div class="msg">메시지 보내기</div></div>'));
+  ring(true);
+  return new Promise(function (r) {
+    $('.ok', el).onclick = function () { ring(false); answered = true; r('accept'); };
+    $('.no', el).onclick = function () { ring(false); r('decline'); };
+  });
+}
+function sceneCall(num) {
+  var el = show(sceneCallEl(num));
+  $('.end', el).onclick = function (e) { e.stopPropagation(); hangup(); };
+  return el;
+}
+function sceneCallEl(num) {
+  return (h('<div class="scr call"><div class="n">' + num + '</div><div class="t">01:14</div><div class="grid">' +
+    KEYS.map(function (k) { return '<div class="k"><i>' + (k[1] ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + k[1] + '</svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="18" cy="5" r="1.7"/><circle cx="6" cy="11" r="1.7"/><circle cx="12" cy="11" r="1.7"/><circle cx="18" cy="11" r="1.7"/><circle cx="6" cy="17" r="1.7"/><circle cx="12" cy="17" r="1.7"/><circle cx="18" cy="17" r="1.7"/></svg>') + '</i>' + k[0] + '</div>'; }).join('') +
+    '</div><button class="end" type="button" aria-label="통화 종료">' + ICON.end + '</button></div>'));
+}
+
+var player = '';
+function sceneLookup() {
+  var el = show(h('<div class="scr web"><div class="url"><span class="w">주의 요함</span><span class="tx typing"></span></div><div class="bar"></div><div class="pg"></div></div>'), true);
+  return el;
+}
+async function typeUrl(el, url) {
+  var tx = $('.tx', el);
+  for (var i = 1; i <= url.length; i++) { tx.textContent = url.slice(0, i); await wait(70); }
+  tx.classList.remove('typing'); $('.bar', el).classList.add('go'); await wait(1000);
+  $('.bar', el).style.opacity = 0;
+}
+function fakeSite(el) {
+  $('.pg', el).innerHTML = '<div class="fk"><div class="gnb"><div class="em">검찰</div><div><strong>○○ 검찰청</strong><span>사이버 민원실</span></div></div>' +
+    '<div class="menu"><div>민원안내</div><div class="on">사건조회</div><div>전자송달</div><div>공지</div></div>' +
+    '<div class="bc">홈 › 사건조회 › 나의 사건 조회</div><h2>나의 사건 조회</h2>' +
+    '<p class="note">본 조회는 사건 당사자 본인 확인 후 열람이 가능합니다. 입력하신 정보는 사건 조회 외 다른 용도로 사용되지 않습니다.</p>' +
+    '<label for="nm">성명</label><input id="nm" autocomplete="off" maxlength="6" placeholder="이름을 입력하세요">' +
+    '<label>주민등록번호</label><div class="rr"><input inputmode="numeric" maxlength="6" placeholder="앞 6자리" id="j1"><span>-</span><input inputmode="numeric" maxlength="1" placeholder="●" id="j2" style="flex:none;width:46px"><span style="color:#999">●●●●●●</span></div>' +
+    '<button class="btn" type="button" id="q" disabled>조회하기</button>' +
+    '<div class="ft">○○검찰청 | 사이버 민원실 대표전화 1301<br>Copyright © Prosecution Service. All rights reserved.</div></div>';
+  var nm = $('#nm', el), q = $('#q', el);
+  var chk = function () { q.disabled = !nm.value.trim(); };
+  nm.addEventListener('input', chk);
+  return new Promise(function (r) { q.onclick = function () { player = nm.value.trim().slice(0, 6); document.activeElement && document.activeElement.blur(); r(); }; });
+}
+function sceneWarrant() {
+  var nm = esc(player || '홍길동');
+  return show(h('<div class="scr pdf"><div class="tb">' + ICON.back + '<span>사건번호_2025형제7403.pdf</span></div><div class="doc"><div class="no">○○지방검찰청 2025형제7403호</div><h1>구 속 영 장</h1>' +
+    '<table><tr><td class="h">피 의 자</td><td><span class="nm">' + nm + '</span> (******-*******)<br>직업 회사원</td></tr><tr><td class="h">죄 명</td><td>전자금융거래법 위반, 사기 방조</td></tr>' +
+    '<tr><td class="h">범죄사실</td><td>피의자 명의 ○○은행 계좌가 불법 자금 세탁에 사용되어 피해자 37명으로부터 금 1,640,000,000원이 입금된 사실이 있음</td></tr><tr><td class="h">유효기간</td><td>2025. 12. 18.까지</td></tr></table>' +
+    '<p class="p">위 피의자에 대하여 위 사실로 구속을 명한다. 이 영장은 유효기간을 경과하면 집행에 착수하지 못하며 영장을 반환하여야 한다.</p>' +
+    '<div class="sig">○○지방검찰청<br>검사 최 ○ ○<div class="seal">○○지방<br>검찰청<br>검사인</div></div></div></div>'));
+}
+function sceneSms(name, msgs) {
+  var el = show(h('<div class="scr sms"><div class="hd">' + ICON.back + '<span>' + esc(name) + '</span></div><div class="lst"></div><div class="in">메시지 입력</div></div>'), true);
+  var lst = $('.lst', el);
+  (msgs || []).forEach(function (m) { addMsg(lst, m); });
+  return el;
+}
+function addMsg(lst, m) {
+  if (m.d) { lst.appendChild(h('<div class="d">' + esc(m.d) + '</div>')); return; }
+  var b = h('<div class="m' + (m.me ? ' me' : '') + '">' + m.html + '</div>');
+  lst.appendChild(b); lst.appendChild(h('<div class="tm' + (m.me ? ' me' : '') + '">' + (m.t || '') + '</div>'));
+  lst.scrollTop = lst.scrollHeight; return b;
+}
+function sceneBlock() {
+  var el = show(h('<div class="scr blk"><div class="ic">!</div><h1>악성 앱으로 의심</h1><p class="w">이 앱은 보이스피싱에 사용될 가능성이 높아 설치할 수 없습니다.</p><div class="n"><b>■ 공지</b>- 합법적인 금융 기관은 APK, ZIP 파일 설치를 요구하지 않습니다.<br><span class="r">- 금융기관은 파일관리자 앱의 설치를 요구하지 않습니다.</span></div><button class="ok" type="button">확인</button></div>'));
+  return el;
+}
+function sceneSettings() {
+  return show(h('<div class="scr set"><div class="hd">' + ICON.back + '<span>보안 위험 자동 차단</span><i>⋮</i></div>' +
+    '<div class="sw"><span id="swl">사용 중</span><button class="tg" type="button" aria-label="보안 위험 자동 차단 끄기"></button></div>' +
+    '<div class="bd"><div class="lead"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5z"/></svg></i><span>보안 위험 자동 차단은 보안 위협, 의심스러운 활동, 개인정보 위험으로부터 안전하게 보호합니다.</span></div>' +
+    '<b>인증되지 않은 출처의 앱 차단</b>Play 스토어 또는 Galaxy Store와 같이 인증된 출처의 앱만 설치할 수 있으며 의심스러운 앱의 설치를 방지합니다.' +
+    '<b>USB 케이블로 전달되는 명령 차단</b>충전기, PC 등의 기기를 연결했을 때 악성 소프트웨어를 설치하기 위해 USB 케이블로 명령을 전달하는 것을 차단합니다.' +
+    '<b>메시지 앱에서 악성 이미지 차단</b>악성 소프트웨어가 포함된 것으로 의심되는 이미지가 첨부된 메시지를 받으면 안전을 위해 이미지를 차단합니다.</div></div>'), true);
+}
+
+
+/* 소리·진동 — 벨소리·알림음은 snd/ (Mixkit 무료 효과음), 끊김음은 직접 만든 소리 */
+var ac = null, ringT = null, SND = {};
+/* 수법마다 벨소리·문자·채팅 소리를 다르게(대표님: 유형마다 다른 소리) */
+var SNDMAP = {"prosecutor":{"ring":"ring","sms":"sms","chat":"chat"},"child":{"ring":"ring2","sms":"sms2","chat":"chat2"},"parcel":{"ring":"ring3","sms":"sms3","chat":"chat3"},"loan":{"ring":"ring4","sms":"sms4","chat":"chat"},"stock":{"ring":"ring","sms":"sms5","chat":"chat2"},"trade":{"ring":"ring2","sms":"sms6","chat":"chat3"},"card":{"ring":"ring3","sms":"sms","chat":"chat"},"gov":{"ring":"ring4","sms":"sms2","chat":"chat2"},"overseas":{"ring":"ring","sms":"sms3","chat":"chat3"},"qr":{"ring":"ring2","sms":"sms4","chat":"chat"},"romance":{"ring":"ring3","sms":"sms5","chat":"chat2"},"friend":{"ring":"ring4","sms":"sms6","chat":"chat3"},"kidnap":{"ring":"ring","sms":"sms","chat":"chat"},"job":{"ring":"ring2","sms":"sms2","chat":"chat2"},"mule":{"ring":"ring3","sms":"sms3","chat":"chat3"},"abroad":{"ring":"ring4","sms":"sms4","chat":"chat"},"mail":{"ring":"ring","sms":"sms5","chat":"chat2"},"noshow":{"ring":"ring2","sms":"sms6","chat":"chat3"},"ticket":{"ring":"ring3","sms":"sms","chat":"chat"},"relief":{"ring":"ring4","sms":"sms2","chat":"chat2"}};
+function loadSnd(id) {
+  var m = SNDMAP[id] || {};
+  ['ring', 'sms', 'chat', 'bank'].forEach(function (k) { var f = m[k] || k; if (SND[k] && SND[k]._f === f) return; if (SND[k]) SND[k].pause(); var a = new Audio('snd/' + f + '.mp3'); a._f = f; a.preload = 'auto'; if (k === 'ring') a.loop = true; SND[k] = a; });
+}
+function sndUnlock() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  /* 대사 목소리·통화 배경음을 미리 받아 둔다 */
+  try { if (S && S.vo) S.vo.forEach(function (_, i) { voBuf(S.id + '/' + i).catch(function () {}); }); voBufU('snd/office.mp3').catch(function () {}); } catch (e) {}
+  Object.keys(SND).forEach(function (k) { var a = SND[k]; a._u = 1; a.muted = true; var p = a.play(); var done = function () { if (a._u) { a.pause(); a.currentTime = 0; } a.muted = false; a._u = 0; }; if (p && p.then) p.then(done, done); else done(); });
+}
+function play(k) { var a = SND[k]; if (!a) return; try { a._u = 0; a.muted = false; a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+function hush(k) { var a = SND[k]; if (a) { a.pause(); a.currentTime = 0; } }
+function beeps(n) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var t = ac.currentTime;
+    for (var i = 0; i < n; i++) { [480, 620].forEach(function (f) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .5); g.gain.linearRampToValueAtTime(.05, t + i * .5 + .01); g.gain.setValueAtTime(.05, t + i * .5 + .24); g.gain.linearRampToValueAtTime(0, t + i * .5 + .26); o.connect(g); g.connect(ac.destination); o.start(t + i * .5); o.stop(t + i * .5 + .27); }); } } catch (e) {}
+}
+/* 통화 소리: 내가 건 전화는 연결음(국내 신호 440+480Hz), 통화 중엔 옅은 회선 잡음 */
+var answered = false, curVoice = null;
+function tone(freqs, t0, dur, vol) { freqs.forEach(function (f) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .02); g.gain.setValueAtTime(vol, t0 + dur - .03); g.gain.linearRampToValueAtTime(0, t0 + dur); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + .01); }); }
+function ringback() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var t = ac.currentTime; tone([440, 480], t, 1, .04); tone([1400], t + 1.35, .05, .02); } catch (e) {} }
+/* 통화 잡음: 회선 쉬익 소리 + 낮은 웅 소리 + 가끔 지직 + 상대편 사무실 웅성거림 */
+var lineBits = [], crackT = null;
+function voBufU(u) { if (!VOB[u]) VOB[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (res, rej) { ac.decodeAudioData(b, res, rej); }); }); return VOB[u]; }
+function lineNoise(on) {
+  try {
+    lineBits.forEach(function (n) { try { n.stop(); } catch (e) {} }); lineBits = []; clearTimeout(crackT);
+    if (!on) return;
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
+    var n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), last = 0;
+    for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; last = (last + .04 * w) / 1.04; d[i] = last * 3 + w * .25; }
+    var src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = .5;
+    var g = ac.createGain(); g.gain.value = .011;
+    /* 회선 세기가 천천히 오르내린다 */
+    var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .23; lg.gain.value = .004; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    src.connect(bp); bp.connect(g); g.connect(out); src.start();
+    var hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 120; hg.gain.value = .0015; hum.connect(hg); hg.connect(out); hum.start();
+    lineBits = [src, lfo, hum];
+    var crack = function () {
+      var len = Math.floor(ac.sampleRate * (.03 + Math.random() * .09)), cb = ac.createBuffer(1, len, ac.sampleRate), cd = cb.getChannelData(0);
+      for (var k = 0; k < len; k++) cd[k] = (Math.random() < .3 ? (Math.random() * 2 - 1) : 0) * (1 - k / len);
+      var cs = ac.createBufferSource(), cg = ac.createGain(); cs.buffer = cb; cg.gain.value = .02 + Math.random() * .025; cs.connect(cg); cg.connect(out); cs.start();
+      crackT = setTimeout(crack, 2500 + Math.random() * 7000);
+    };
+    crackT = setTimeout(crack, 1800);
+    voBufU('snd/office.mp3').then(function (buf) {
+      if (lineBits[0] !== src) return;
+      var os = ac.createBufferSource(), og = ac.createGain(); os.buffer = buf; os.loop = true; og.gain.value = .09; os.connect(og); og.connect(out);
+      os.start(0, Math.random() * 15); lineBits.push(os);
+    }).catch(function () {});
+  } catch (e) {}
+}
+function ring(on) {
+  clearInterval(ringT); if (navigator.vibrate) navigator.vibrate(0); hush('ring');
+  if (!on) return;
+  play('ring');
+  var buzz = function () { if (navigator.vibrate) navigator.vibrate([400, 300, 400]); };
+  buzz(); ringT = setInterval(buzz, 2200);
+}
+
+/* ── 시나리오 설정 ── */
+var SC = {
+  prosecutor: { id: 'prosecutor', vo: ['○○지방검찰청 첨단범죄수사팀 박○○ 수사관입니다. 본인 되십니까?', '지금부터 통화 내용은 녹취됩니다. 본인 명의로 개설된 ○○은행 계좌가 금융사기 사건에 쓰여 증거물로 압수되었습니다.', '첨단범죄수사팀 박○○, 사번 2019-0417입니다. 의심되시면 검찰청 사이트에서 사건을 직접 조회해 보십시오.', '피해자일 가능성도 있습니다. 그래서 본인 확인 절차부터 진행하겠습니다.', '사건 서류는 전자 송달로 보내 드리겠습니다. 인터넷 창을 여시고 제가 불러 드리는 주소를 그대로 입력하십시오.', '211, 234, 117, 62. 슬래시 spo.', '수사 중인 사건이라 내부 보안상 도메인은 알려 드릴 수 없습니다. 불러 드린 대로 입력하시면 됩니다.', '확인하셨습니까? 본인 성함 맞으시죠. 구속영장 집행 기한이 18일까지입니다. 그 전에 약식 조사를 받으셔야 합니다.', '출석하시면 바로 구속 집행됩니다. 그래서 약식으로 진행해 드리는 겁니다. 담당 검사님 연결해 드리겠습니다.', '담당 검사 최○○입니다. 많이 놀라셨을 겁니다. 피해자일 가능성이 높으니 차분히 협조해 주십시오.', '한 가지 당부드리겠습니다. 누가 계좌번호나 비밀번호를 물어보면 절대 알려 주지 마십시오.', '보유하신 자산이 범죄 자금과 섞였는지 금융감독원 확인이 필요합니다. 금감원 보안 프로그램 링크를 문자로 보내 드리겠습니다.', '지금 수사기관을 의심하시는 겁니까? 협조하지 않으시면 공무집행방해 혐의가 추가될 수 있습니다.', '저희 보안 프로그램이라 그렇게 뜨는 겁니다. 설정에서 \"보안 위험 자동 차단\"을 잠시 끄시고 다시 눌러 주십시오.'], title: '검사 사칭 전화', intro: '실제 피해 사례를 그대로 옮겼어요.<br>폰을 평소처럼 쓰면 돼요. 전화는 언제든 끊을 수 있어요.', t0: 14 * 60 + 3, bal: '7,600,000원', bank: '○○은행 입출금', acct: '123-910245-7○○○○',
+    safeTx: [['급여', '09:00 · (주)○○테크', '+3,420,000원', '잔액 7,600,000원', 0]],
+    lostTx: function () { return [['김민수', hm(clock) + ' · 모바일 이체', '-12,000,000원', '잔액 0원', 1], ['대출입금(비대면)', hm(clock - 4) + ' · 신용대출', '+8,200,000원', '잔액 12,000,000원', 0], ['이정아', hm(clock - 9) + ' · 모바일 이체', '-3,800,000원', '잔액 3,800,000원', 1], ['급여', '12/10 09:00 · (주)○○테크', '+3,420,000원', '잔액 7,600,000원', 0]]; },
+    safeSub: '오후 2시 3분, 전화 한 통', lostAmt: '1,580만 원', lostP: '내 이름으로 대출까지 받아 보냈어요. 실제 피해자들도 이 순서로 속았어요.', safeP: '끊고 내가 찾은 번호로 확인하는 게 가장 빠르고 확실해요.',
+    shareLost: function (m) { return '검사 사칭 전화에 ' + m + '분 만에 1,580만 원 털렸다. 너는 버틸 수 있어?'; }, shareSafe: '검사 사칭 전화, 끝까지 안 속았다. 너는?',
+    help: '<b>이미 보냈다면</b> 바로 112나 은행 고객센터에 전화해 지급정지를 요청하세요. 앱을 깔았다면 그 폰 말고 다른 폰으로 거세요. 검찰 전화가 진짜인지는 대검찰청 찐센터(국번 없이 1301, 카카오톡 \'대검찰청 찐센터\')에 물어보면 알려 줘요.' },
+  child: { id: 'child', title: '자녀 사칭 문자', intro: '실제 피해 사례를 그대로 옮겼어요.<br>대학생 딸을 둔 엄마가 되어 문자를 받아요. 평소처럼 읽고 답하면 돼요.', t0: 19 * 60 + 40, bal: '4,230,000원', bank: '○○은행 입출금', acct: '302-1187-44○○-○○',
+    safeTx: [['관리비', '12/10 · 자동이체', '-214,000원', '잔액 4,230,000원', 1]],
+    lostTx: function () { return [['정윤호', hm(clock) + ' · 모바일 이체', '-9,230,000원', '잔액 0원', 1], ['○○카드 카드론', hm(clock - 3) + ' · 입금', '+5,000,000원', '잔액 9,230,000원', 0], ['관리비', '12/10 · 자동이체', '-214,000원', '잔액 4,230,000원', 1]]; },
+    safeSub: '저녁 7시 40분, 문자 한 통', lostAmt: '923만 원', lostP: '내 카드로 카드론 500만 원까지 받아 보냈어요. 갚는 건 내 몫이에요.', safeP: '저장해 둔 원래 번호로 전화 한 통이면 끝나요.',
+    shareLost: function (m) { return '"엄마 나 폰 깨졌어" 문자에 ' + m + '분 만에 923만 원 털렸다. 너는 버틸 수 있어?'; }, shareSafe: '"엄마 나 폰 깨졌어" 문자, 끝까지 안 속았다. 너는?',
+    help: '<b>이미 보냈다면</b> 바로 112나 은행·카드사 고객센터에 전화해 지급정지를 요청하세요. 신분증 사진을 보냈다면 금융감독원 파인(fine.fss.or.kr)에서 \'개인정보노출자\'로 등록하세요. 내 이름으로 새 계좌를 열거나 카드를 만드는 일이 제한돼요.' }
+};
+SC.parcel = { id: 'parcel', title: '택배 문자', intro: '실제 피해 사례를 그대로 옮겼어요.<br>어제 운동화를 주문했는데 아직 안 왔어요. 문자는 평소처럼 읽고 누르면 돼요.', t0: 11 * 60 + 20, bal: '412,300원', lostBal: '2,509,800원', bank: '○○카드 이용내역', acct: '●●●● 1208', who: '이번 달 결제 예정',
+  safeTx: [['○○마트', '12/10 · 일시불', '-38,400원', '', 1], ['△△쇼핑 운동화', '12/10 · 일시불', '-89,000원', '', 1]],
+  lostTx: function () { return [['GLOBAL GIFT STORE', hm(clock - 1) + ' · 해외 · 일시불', '-798,000원', '', 1], ['GLOBAL GIFT STORE', hm(clock - 2) + ' · 해외 · 일시불', '-1,298,000원', '', 1], ['재배송 수수료', hm(clock - 3) + ' · 일시불', '-1,500원', '', 1], ['△△쇼핑 운동화', '12/10 · 일시불', '-89,000원', '', 1]]; },
+  safeSub: '오전 11시 20분, 문자 한 통', lostTitle: '209만 7,500원이 결제됐어요', lostP: '1,500원을 내려다 카드 정보와 인증번호를 넘겼어요. 해외 결제가 두 번 이어졌고, 되찾기도 오래 걸려요.', safeP: '택배는 내가 쓰는 쇼핑 앱이나 택배사 앱에서 직접 조회하면 돼요.',
+  shareLost: function (m) { return '택배 문자 하나에 ' + m + '분 만에 209만 원이 결제됐다. 너는 안 누를 수 있어?'; }, shareSafe: '택배 문자 링크, 끝까지 안 속았다. 너는?',
+  help: '<b>이미 넣었다면</b> 바로 카드사 고객센터에 전화해 카드를 정지하고 결제 취소를 요청하세요. 같은 비밀번호를 쓰는 곳도 모두 바꾸세요.' };
+SC.loan = { id: 'loan', vo: ["고객님 대출에 약정 위반은 없습니다. 저희는 직원이 현금을 받으러 가지 않습니다.", "그 전화는 사기로 보입니다. 받으신 번호는 112에 신고해 주세요.", "네, ○○저축은행 서민금융 상담팀 김○○ 팀장입니다. 고객님, 기존 대출 금리가 어떻게 되십니까?", "15.9%시면 이자를 많이 내고 계셨네요. 정부지원 대상이셔서 3.2%로 1,500만 원까지 대환이 가능합니다. 바로 심사 넣어 드리겠습니다.", "승인 나왔습니다. 다만 한 가지 문제가 있습니다. ○○캐피탈 대출이 남아 있으면 이중 대출이라 실행이 안 됩니다.", "기존 대출을 오늘 먼저 상환하셔야 합니다. ○○캐피탈에서 곧 연락드릴 겁니다.", "그렇게 하시면 이중 대출로 신용불량자로 등록됩니다. 그래서 다른 분들도 먼저 상환하고 받으십니다.", "○○캐피탈 채권관리팀입니다. 고객님, 타 금융사에 대출 신청하셨죠? 저희 약정 위반에 해당합니다.", "오늘 중으로 1,200만 원 일시 상환하시면 위약금은 면제해 드리겠습니다. 담당 직원이 방문해서 현금으로 수납합니다.", "위약 건은 앱으로 처리되지 않고, 직원이 직접 방문해 수납합니다. 오늘 처리 안 하시면 법무팀으로 이관됩니다."], title: '저금리 대출 문자', intro: '실제 피해 사례를 그대로 옮겼어요.<br>연 15.9% 금리로 받은 캐피탈 대출 1,500만 원이 있어요. 매달 이자가 부담돼요.', t0: 13 * 60 + 10, bal: '13,420,000원', lostBal: '1,420,000원', bank: '○○은행 입출금', acct: '110-482-33○○○○',
+  safeTx: [['급여', '12/10 · (주)○○물산', '+3,100,000원', '잔액 13,420,000원', 0]],
+  lostTx: function () { return [['현금 출금', hm(clock - 40) + ' · ○○역 지점 창구', '-12,000,000원', '잔액 1,420,000원', 1], ['급여', '12/10 · (주)○○물산', '+3,100,000원', '잔액 13,420,000원', 0]]; },
+  safeSub: '오후 1시 10분, 문자 한 통', lostTitle: '1,200만 원을 건넸어요', lostP: '새 대출은 나오지 않았고, 갚았다던 캐피탈 대출 1,500만 원도 그대로 남았어요.', safeP: '대출은 내가 거래하는 금융회사 앱이나 대표번호로 직접 확인하면 돼요.',
+  shareLost: function (m) { return '"저금리로 갈아타세요" 문자 한 통에 1,200만 원을 건넸다. 너는 버틸 수 있어?'; }, shareSafe: '저금리 대출 문자, 끝까지 안 속았다. 너는?',
+  help: '<b>이미 건넸다면</b> 바로 112에 신고하세요. 대출 광고 문자를 받았다면 금융감독원 1332나 파인(fine.fss.or.kr)에서 등록된 금융회사인지 먼저 확인하세요.' };
+SC.stock = { id: 'stock', title: '주식 리딩방', intro: '실제 피해 사례를 그대로 옮겼어요.<br>지난주 유튜브 광고를 보고 무료 주식 정보방에 들어갔어요. 모아 둔 돈이 2,000만 원쯤 있어요.', t0: 21 * 60 + 5, bal: '20,150,000원', bank: '○○은행 입출금', acct: '1002-731-55○○○○',
+  safeTx: [['급여', '12/10 · (주)○○전자', '+3,280,000원', '잔액 20,150,000원', 0]],
+  lostTx: function () { return []; }, lostTitle: '', lostBal: '', lostSub: '',
+  safeSub: '밤 9시 5분, 단톡방 하나', lostP: '앱 속 수익은 숫자일 뿐이었어요. 넣은 돈은 처음부터 사기범 계좌로 갔어요.', safeP: '투자 회사는 금융감독원 파인 \'제도권 금융회사 조회\'에서 먼저 찾아보면 돼요.',
+  shareLost: function () { return '주식 리딩방에서 ' + S.lostDays + ' 만에 ' + S.lostShort + '을 잃었다. 너는 버틸 수 있어?'; }, shareSafe: '주식 리딩방, 끝까지 안 속았다. 너는?',
+  help: '<b>이미 보냈다면</b> 바로 112나 돈을 보낸 은행에 전화해 지급정지를 요청하세요. 투자 회사가 진짜인지는 금융감독원 파인(fine.fss.or.kr) \'제도권 금융회사 조회\'에서 찾을 수 있어요.' };
+SC.trade = { id: 'trade', title: '중고거래 안전결제', intro: '실제 피해 사례를 그대로 옮겼어요.<br>중고로 아이패드를 찾고 있어요. 시세는 75만 원쯤이에요.', t0: 22 * 60 + 30, bal: '2,860,000원', bank: '○○은행 입출금', acct: '3333-08-771○○○○',
+  safeTx: [['용돈', '12/10 · 엄마', '+300,000원', '잔액 2,860,000원', 0]],
+  lostTx: function () { return []; }, lostTitle: '', lostBal: '', lostSub: '',
+  safeSub: '밤 10시 30분, 채팅 하나', lostP: '아이패드는 오지 않았어요. 판매자 계정은 다음 날 사라졌어요.', safeP: '중고거래는 앱 안에서만 이야기하고, 결제도 앱 안에서 해요.',
+  shareLost: function () { return '가짜 안전결제 링크 하나에 ' + S.lostShort + '을 보냈다. 너는 안 속을 수 있어?'; }, shareSafe: '중고거래 가짜 안전결제, 끝까지 안 속았다. 너는?',
+  help: '<b>이미 보냈다면</b> 바로 112에 신고하고 대화와 송금 내역을 캡처해 두세요. 거래 전에는 경찰청 사이버범죄 신고시스템(ecrm.police.go.kr)에서 상대 계좌번호와 전화번호에 사기 신고가 있는지 조회할 수 있어요.' };
+SC.card = { id: 'card', vo: ["보이스피싱입니다. 돈은 보내지 마시고, 설치하신 앱은 지운 뒤 휴대폰을 초기화하세요.", "고객님 명의로 새로 발급된 카드는 없습니다. 배송 기사라는 전화는 사기로 보입니다.", "안녕하세요, 카드 배송 기사입니다. ○○카드 신청하신 거 오늘 갖다 드리려는데 회사로 가면 될까요?", "어? 본인이 안 하셨어요? 그럼 명의도용일 수 있어요. 카드사 고객센터 1800-○○○○로 바로 전화해 보세요.", "네, ○○카드 고객센터입니다. 조회해 보니 고객님 명의로 카드가 발급되었고, 방금 해외 결제 시도도 있었습니다.", "명의도용 신고를 하시려면 본인 확인 앱을 설치하셔야 합니다. '명의도용 방지' 앱 링크를 문자로 보내 드리겠습니다.", "확인되었습니다. 고객님 계좌가 범죄에 사용된 정황이 있어 금융감독원으로 이관했습니다. 곧 연락이 갈 겁니다.", "금융감독원 ○○○ 조사관입니다. 고객님 명의 계좌로 범죄 자금이 오간 정황이 확인되었습니다. 예금이 동결되기 전에 보호 조치가 필요합니다.", "자산 보호용 안전계좌로 잠시 옮겨 두시면 조사가 끝나는 대로 돌려드립니다. 오늘 안에 진행하셔야 합니다.", "네, 금융감독원입니다. … 네, 방금 통화하신 ○○○ 조사관 맞습니다. 안내받으신 대로 진행하시면 됩니다.", "받는 분은 저희 담당 직원 명의로 되어 있습니다. 그대로 보내기를 누르십시오."], title: '카드 배송 전화', intro: '실제 피해 사례를 그대로 옮겼어요.<br>요즘 새로 신청한 카드는 없어요. 전화는 언제든 끊을 수 있어요.', t0: 16 * 60, bal: '52,300,000원', lostBal: '4,300,000원', bank: '○○은행 입출금', acct: '1002-551-20○○○○',
+  safeTx: [['적금 만기', '12/09 · ○○은행', '+30,000,000원', '잔액 52,300,000원', 0]],
+  lostTx: function () { return [['김○○(안전계좌)', hm(clock - 2) + ' · 모바일 이체', '-48,000,000원', '잔액 4,300,000원', 1], ['적금 만기', '12/09 · ○○은행', '+30,000,000원', '잔액 52,300,000원', 0]]; },
+  safeSub: '오후 4시, 전화 한 통', lostSub: '', lostTitle: '4,800만 원이 빠져나갔어요', lostP: '\'안전계좌\'는 사기범 계좌였어요. 내 폰으로 건 1332도 사기범이 받았어요.', safeP: '내 카드 뒷면이나 카드사 앱에 있는 번호로 직접 확인하면 돼요.',
+  shareLost: function (m) { return '카드 배송 전화 한 통에 ' + m + '분 만에 4,800만 원이 빠져나갔다. 너는 버틸 수 있어?'; }, shareSafe: '카드 배송 사칭 전화, 끝까지 안 속았다. 너는?',
+  help: '<b>앱을 깔았다면</b> 그 폰으로는 아무 데도 전화하지 마세요. 내 폰으로 건 112·1332도 사기범에게 연결될 수 있어요. 가족이나 다른 사람 폰으로 112에 신고하세요.' };
+var S = SC.prosecutor;
+
+/* ── 기록 ── */
+var log = [], clues = [];
+function clue(id, hit) { clues.push({ id: id, hit: hit }); }
+var CLUE = {
+  taunt: ['사기범을 약 올렸어요', '사기범은 이름과 번호, 주소를 이미 알고 있을 수 있어요. 따지거나 놀리면 협박 문자나 시키지 않은 배달 같은 보복이 올 수 있어요. 대꾸하지 말고 끊은 뒤 번호를 차단하세요.'],
+  num: ['02 번호의 "수사관"', '검찰은 전화로 사건을 알리고 바로 조사하지 않아요. 수사기관이라는 전화는 끊고 내가 찾은 대표번호(1301)로 다시 걸면 돼요.'],
+  ip: ['도메인 대신 숫자 주소', '공공기관 사이트는 숫자(IP) 주소로 안내하지 않아요. 주소창의 "주의 요함"이 가짜라는 표시였어요.'],
+  doc: ['내 이름이 적힌 구속영장', '이름을 넣으면 그 이름이 찍혀 나오는 가짜 서류예요. 진짜 영장은 문자·링크로 보내지 않아요.'],
+  calm: ['"비밀번호는 절대 말하지 마세요"', '예방 수칙까지 알려 주며 믿게 만드는 수법이에요. 친절하게 굴수록 더 의심해야 해요.'],
+  hang: ['끊고 내가 확인하기', '통화를 끊는 순간 사기는 힘을 잃어요. 끊은 뒤 내가 찾은 번호로 확인하면 끝나요.'],
+  newnum: ['모르는 번호의 "엄마"', '처음 보는 번호로 가족이라고 하면 먼저 의심해요. 저장해 둔 원래 번호로 걸어 보면 바로 알 수 있어요.'],
+  nocall: ['"폰이 고장 나서 전화가 안 돼"', '가족을 사칭하는 사기범은 전화를 못 하는 핑계부터 대요. 목소리를 들으면 들키니까요.'],
+  idcard: ['신분증과 카드 사진', '이 두 장이면 내 이름으로 계좌를 열고 카드론을 받을 수 있어요. 가족이 달라고 해도 사진으로 보내지 마세요.'],
+  apk: ['"앱 깔아 줘" 링크', '이런 문자 링크로 까는 앱은 대개 폰을 통째로 넘겨주는 원격 조종 앱이에요. 출처를 알 수 없는 앱 허용을 켜라고 하면 사기예요.'],
+  dom: ['택배사 주소가 아닌 링크', '"kr-dlvr.top" 같은 주소는 택배사 사이트가 아니에요. 택배 문자 링크는 누르지 말고 앱에서 직접 조회해요.'],
+  fee: ['재배송비에 카드 비밀번호', '택배사는 문자로 재배송비 결제를 받지 않아요. 몇천 원 결제에 카드 비밀번호까지 묻는 건 카드를 통째로 가져가려는 거예요.'],
+  otp: ['인증 문자 끝까지 읽기', '인증 문자에 "해외 승인 1,298,000원"이라고 적혀 있었어요. 인증번호는 내가 결제하는 금액과 맞는지 보고 넣어요.'],
+  shop: ['쓰는 앱에서 직접 조회', '링크 대신 주문한 쇼핑 앱을 열자 배송은 아무 문제 없었어요.'],
+  govsms: ['"정부지원 저금리" 문자', '서민금융진흥원은 문자로 대출을 권하지 않아요. 정부지원 대출은 서민금융진흥원(국번 없이 1397)에서 직접 알아봐요. 문자 속 번호로 걸면 그때부터 사기범과 이야기하는 거예요.'],
+  repay: ['"기존 대출부터 갚으세요"', '대출을 갈아타려면 새 금융회사가 기존 대출을 직접 갚아 줘요. 나더러 먼저 갚으라고 하면 사기예요.'],
+  twocall: ['기존 대출사라는 두 번째 전화', '기존 대출사라며 걸려 온 전화도 같은 일당이에요. 원래 회사 앱에 있는 대표번호로 직접 걸어 확인해요.'],
+  cash: ['현금을 직원에게 직접', '금융회사 직원은 현금을 받으러 오지 않아요. 상환은 원래 대출받은 회사 앱이나 계좌로만 해요.'],
+  capcall: ['원래 회사 대표번호로 확인', '○○캐피탈 앱에 있는 번호로 걸자 약정 위반도, 현금 수납도 없다고 했어요.'],
+  teller: ['창구 직원의 질문', '은행 직원이 현금 쓸 곳을 묻는 건 이런 피해를 막으려는 거예요. 사실대로 말하면 함께 확인해 줘요.'],
+  free: ['"무료 리딩방"과 수익 인증', '수익 인증을 올리는 회원은 대개 사기범 쪽 사람이에요. 수익을 장담하는 말부터 의심해요.'],
+  unreg: ['처음 듣는 투자 앱', '파인 \'제도권 금융회사 조회\'에 안 나오는 회사라면 앱 속 수익은 대개 화면에 그린 숫자예요.'],
+  bait: ['30만 원 출금은 됐다', '처음엔 조금 돌려줘서 믿게 만들어요. 더 큰 돈을 넣게 하려는 미끼예요.'],
+  ipo: ['"VIP 공모주 우선 배정"', '공모주는 정해진 청약일에 증권사 앱에서 누구나 신청할 수 있어요. 따로 배정해 준다며 돈을 더 넣으라면 사기예요.'],
+  tax: ['출금하려면 세금부터', '증권사는 출금 전에 세금을 따로 입금받지 않아요. 출금하려면 돈을 더 내라는 건 사기의 마지막 단계예요.'],
+  cheap: ['시세보다 20만 원 싼 값', '급처라며 시세보다 훨씬 싸면 먼저 의심해요. 서두르게 만드는 것도 같은 수법이에요.'],
+  offapp: ['"택배 거래만 돼요"와 앱 밖 링크', '중고거래 앱의 안전결제는 앱 안에서만 열려요. 채팅으로 받은 링크에서 결제하라면 사기예요.'],
+  lookup: ['결제 전 계좌 조회', '경찰청 사이버범죄 신고시스템에서 계좌번호를 넣자 사기 신고가 여러 건 나왔어요.'],
+  again: ['"수수료 빠져서 다시 입금"', '같은 금액을 한 번 더 보내면 환불해 준다는 말은 돈을 두 번 받으려는 거예요.'],
+  meet: ['직거래하자고 하기', '얼굴 보고 거래하자고 하자 판매자는 답이 없어졌어요.'],
+  courier: ['신청 안 한 카드 배송 전화', '카드 배송원은 대개 카드사 번호를 따로 알려 주지 않아요. 내 카드 뒷면이나 카드사 앱 번호로 직접 확인해요.'],
+  givennum: ['기사가 알려 준 고객센터 번호', '상대가 불러 준 번호로 걸면 그 번호도 사기범 쪽이에요. 번호는 늘 내가 찾아요.'],
+  apk3: ['"명의도용 방지 앱"', '카드사는 명의도용을 막겠다며 앱을 깔게 하지 않아요. 이 앱이 내 전화를 가로챘어요.'],
+  safeacct: ['"자산 보호용 안전계좌"', '금융감독원이나 검찰은 돈을 옮기라고 하지 않아요. \'안전계좌\'라는 건 없어요.'],
+  intercept: ['내 폰으로 건 1332', '악성 앱이 깔린 폰으로 걸면 112·1332도 사기범이 받을 수 있어요. 확인은 다른 사람 폰으로 해요.'],
+  cardcheck: ['카드사에 직접 확인', '카드 뒷면 번호로 걸자 새로 발급된 카드는 없다고 했어요.'],
+  cardapp: ['카드사 앱에서 직접 확인', '내가 깔아 둔 카드사 앱 발급 내역에는 새 카드가 없었어요.'],
+  otherphone: ['다른 사람 폰으로 112', '동료 폰으로 112에 걸자 사기라는 걸 바로 알았어요.'],
+  callback: ['원래 번호로 전화하기', '저장해 둔 번호로 걸자 진짜 딸이 받았어요. 이게 가장 빠른 확인이에요.'],
+  app: ['"보안 앱" 설치와 차단 끄기', '폰이 "악성 앱"이라고 막았는데 그걸 끄라고 하면 100% 사기예요. 공공기관은 앱 설치를 시키지 않아요.']
+};
+
+/* ── 결과 ── */
+function sceneResult(lost, ending) {
+  callOff(); clearCap(); say.hidden = true;
+  var nm = esc(S.who || player || '내 통장');
+  var safe = !lost;
+  var txs = safe ? S.safeTx : S.lostTx();
+  var mins = clock - S.t0;
+  var t0h = Math.floor(S.t0 / 60), t0s = (t0h < 12 ? '오전 ' : t0h < 18 ? '오후 ' : '저녁 ') + ((t0h % 12) || 12) + '시 ' + (S.t0 % 60) + '분';
+  var el = show(h('<div class="scr res"><div class="hd"><span>' + ICON.back + '</span><span>' + S.bank + '</span><span style="width:22px"></span></div>' +
+    '<div class="acc"><small>' + nm + ' · ' + S.acct + '</small><div class="bal">' + (safe ? S.bal : (S.lostBal || '0원')) + '</div></div>' +
+    '<div class="tabs"><span class="on">전체</span><span>입금</span><span>출금</span></div><div class="dd">12월 11일</div>' +
+    txs.map(function (t) { return '<div class="tx"><div><b>' + t[0] + '</b><span>' + t[1] + '</span></div><div class="m"><span class="o' + (t[4] ? ' red' : '') + '">' + t[2] + '</span><span>' + t[3] + '</span></div></div>'; }).join('') +
+    '<div class="sum' + (safe ? ' safe' : '') + '"><small>' + (safe ? S.safeSub : (S.lostSub || t0s + '부터 ' + mins + '분 동안')) + '</small><b>' + (safe ? ending : (S.lostTitle || S.lostAmt + '이 빠져나갔어요')) + '</b><p>' + (safe ? S.safeP : S.lostP) + '</p></div>' +
+    '<h3>어디서 알아챌 수 있었을까요</h3>' +
+    clues.map(function (c) { var k = CLUE[c.id]; return '<div class="mo ' + (c.hit ? 'hit' : 'miss') + '"><b>' + k[0] + '</b><p>' + k[1] + '</p></div>'; }).join('') +
+    '<div class="bt"><button class="b" type="button" id="again">다시 하기</button><button class="b" type="button" id="list">다른 수법</button><button class="a" type="button" id="share">친구에게 보내기</button></div>' +
+    '<p class="help">' + S.help + '</p></div>'), true);
+  track('phishing_end', { s: S.id, lost: lost, ending: ending || 'lost' });
+  $('#again', el).onclick = function () { run(); };
+  $('#list', el).onclick = function () { location.href = './'; };
+  $('#share', el).onclick = function () {
+    var text = safe ? S.shareSafe : S.shareLost(mins);
+    var url = location.origin + '/game/phishing/';
+    track('share', { tool: 'phishing', s: S.id });
+    if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(function () { $('#share', el).textContent = '복사됨'; });
+  };
+}
+
+/* 끊은 뒤 다시 오는 연락(카드 #1071) — 사기범은 한 번 끊는다고 멈추지 않는다. 번호를 바꿔 다시 걸거나 문자로 다시 흔든다.
+   AG[편 id] 에 그 편의 다시 오는 연락을 적고, '끊어서 지킨' 자리에서 again(원래 안전 결말) 로 부른다. 한 판에 한 번.
+   late: 끝 무렵에 끊었을 때 따로 쓸 장면(when: 그 단계·멈춘 자리 이름들)
+   call: { num, loc, who, lines[], fall, hold }  |  sms: { from, html, fall, hold }  ·  declined: 거절했을 때 한 줄  ·  lose: 넘어갔을 때(없으면 fallLines + sceneResult(1)) */
+var AG = {}, agDone = false, lastHang = false;
+/* '[끊고 …]'처럼 끊는 선택지로 멈춘 경우도 끊은 것으로 보고 다시 흔든다 */
+function afterStop(f, key) { var hang = lastHang; lastHang = false; return hang ? again(f, key) : f(); }
+CLUE.again2 = ['"수업 중이라 폰 못 봐"', '진짜 가족에게 건 전화가 안 되는 틈을 타 사기범이 재촉해요. 한 번 안 받았다고 링크를 누르지 말고, 다시 걸거나 다른 가족에게 확인해요.'];
+CLUE.again = ['끊은 뒤 다시 온 연락', '사기범은 끊으면 번호를 바꿔 다시 걸거나 문자를 보내요. 한 번 끊었으면 다시 온 전화는 받지 말고, 문자 속 번호나 링크 대신 내가 찾은 번호로 확인해요.'];
+async function again(next, key) {
+  var g = AG[S.id]; if (g && g.late && key && g.late.when.indexOf(key) >= 0) g = g.late;
+  if (!g || agDone) return next();
+  agDone = true; scamOn = false; tauntUsed = true;
+  callOff(); clearCap(); say.hidden = true;
+  show(h('<div class="scr" style="background:#121417"></div>'));
+  await wait(500);
+  await line('', g.gap || '1분 뒤', 1400, { box: true }); setClock(clock + (g.min || 1)); clearCap();
+  var fell = false, declined = false;
+  try {
+    if (g.call) {
+      var a = await sceneIncoming(g.call.num, g.call.loc || '휴대전화');
+      if (a === 'decline') declined = true;
+      else {
+        sceneCall(g.call.num); callOn(); scamOn = true;
+        for (var i = 0; i < g.call.lines.length; i++) await line(g.call.who, g.call.lines[i]);
+        var c = await ask([g.call.fall, g.call.hold], 9);
+        fell = c !== 1;
+      }
+    } else {
+      await headsUp('메시지', g.sms.from, g.sms.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+      var sm = sceneSms(g.sms.from, [{ d: g.sms.d || '12월 11일 (목)' }, { html: g.sms.html, t: tm() }]);
+      await wait(600);
+      var k = await ask([g.sms.fall, g.sms.hold], 0, true, function (fin) { var l = $('.lst a', sm); if (l) l.onclick = function (e) { e.stopPropagation(); fin(0); }; });
+      fell = k !== 1;
+    }
+  } catch (e) { if (!(e instanceof Hangup)) throw e; fell = false; }
+  scamOn = false; callOff(); clearCap(); say.hidden = true;
+  track('phishing_again', { s: S.id, fell: fell ? 1 : 0 });
+  if (!fell) {
+    clue('again', true);
+    if (declined) { await line('', g.declined || '받지 않았다. 그 번호도 차단했다.', 2200, { box: true }); clearCap(); }
+    return next();
+  }
+  clue('again', false);
+  if (g.lostP) S = Object.assign({}, S, { lostP: g.lostP });
+  for (var j = 0; j < (g.fallLines || []).length; j++) await line('', g.fallLines[j], 0, { box: true });
+  clearCap();
+  if (g.lose) return g.lose();
+  sceneResult(1);
+}
+
+/* 끊은 뒤 — 찐센터에 물어보기 */
+async function safeEnd(stageName) {
+  callOff(); clearCap(); say.hidden = true;
+  await wait(500);
+  var el = sceneSms('대검찰청 찐센터', [{ d: '12월 11일 (목)' }]);
+  setClock(clock + 2);
+  var lst = $('.lst', el);
+  await wait(600);
+  addMsg(lst, { me: 1, html: '방금 02-6914-○○○○ 번호로 ○○지검 박○○ 수사관이라고 전화가 왔어요. 진짜인가요?', t: '오후 ' + ((Math.floor(clock / 60) % 12) || 12) + ':' + String(clock % 60).padStart(2, '0') });
+  await line('', '13분 뒤', 1400, { box: true });
+  setClock(clock + 13); clearCap();
+  addMsg(lst, { html: '[대검찰청 찐센터] 해당 번호를 사용하는 검찰 직원은 없습니다. 또한 검찰에서는 개인 휴대전화로 사건 관계인에게 연락하지 않습니다.', t: '' });
+  await wait(2600);
+  sceneResult(0, stageName);
+}
+
+/* ── 이야기: 검사 사칭 ── */
+var RUN = {};
+function Taunt() {}
+var tauntUsed = false, lastWho = '';
+async function run() {
+  try { return await runEp(); }
+  catch (e) { if (e instanceof Taunt) return tauntEnd(); throw e; }
+}
+/* 약 올린 뒤 — 실제 보도 사례(보이스피싱범에게 면박 준 뒤 피자 10판 배달·직장 들먹인 협박)를 바탕으로 */
+async function tauntEnd() {
+  scamOn = false; say.hidden = true; clue('taunt', false);
+  var onc = dev.classList.contains('oncall');
+  await line(lastWho || '상대', onc ? '그래요? 재밌으시네. 이름, 번호, 사시는 데까지 다 나와 있습니다. 두고 보시죠.' : '그래? 재밌네. 이름이랑 번호, 사는 데까지 다 알아. 두고 봐.', 0, onc ? { vo: '_taunt/0' } : {});
+  callOff(); clearCap();
+  await line('', '상대가 먼저 끊었다. 번호는 차단하지 않았다.', 2200, { box: true }); clearCap();
+  setClock(21 * 60 + 4);
+  var el = show(h('<div class="scr nt"><div class="ls"><b>9:04</b><span>12월 11일 목요일</span></div><div class="q"></div></div>'));
+  var q = $('.q', el);
+  var N = [['메시지', '010-5528-○○○○', '아까 통화 재밌었어요. 사시는 동네 조용하던데요.', 'sms'],
+           ['배달 앱', '주문이 접수됐어요', '피자 라지 10판 · 만나서 결제 · 30분 뒤 도착', 'chat'],
+           ['쇼핑 앱', '주문이 완료됐어요', '생수 2L 30묶음 외 4건 · 착불 배송', 'chat'],
+           ['메시지', '010-5528-○○○○', '내일 출근하시죠? 회사 앞에서 봬요.', 'sms']];
+  for (var i = 0; i < N.length; i++) {
+    await wait(i ? 1500 : 700); play(N[i][3]); if (navigator.vibrate) navigator.vibrate(120);
+    q.insertAdjacentHTML('afterbegin', '<div><small>' + N[i][0] + '</small><b>' + N[i][1] + '</b><p>' + N[i][2] + '</p></div>');
+  }
+  await wait(1200);
+  await line('', '띵동. 현관 앞에 피자 10판이 와 있다. 기사님은 23만 원을 결제해 달라고 한다.', 0, { box: true });
+  await ask(['[주문한 적 없다고 말하고 112에 신고하기]']); clearCap();
+  var o = { s: S.safeSub, p: S.safeP };
+  S.safeSub = '돈은 지켰어요'; S.safeP = '사기범은 이름과 번호, 주소까지 알고 있을 수 있어요. 놀리거나 따지지 말고 바로 끊은 뒤 번호를 차단하세요. 협박 문자는 지우지 말고 112에 신고할 때 보여 주세요.';
+  sceneResult(0, '사기범을 놀렸다가 피자 10판이 왔어요');
+  S.safeSub = o.s; S.safeP = o.p;
+}
+async function runEp() {
+  scamOn = true; tauntUsed = false; lastWho = ''; agDone = false; lastHang = false;
+  var q = new URLSearchParams(location.search).get('s');
+  S = SC[q] || SC.prosecutor;
+  loadSnd(S.id);
+  log = []; clues = []; player = ''; callOff(); clearCap(); say.hidden = true;
+  await sceneStart();
+  track('play', { tool: 'phishing', s: S.id });
+  if (S.id === 'child') return runChild();
+  if (S.id === 'parcel') return runParcel();
+  if (S.id === 'loan') return runLoan();
+  if (S.id === 'stock') return runStock();
+  if (S.id === 'trade') return runTrade();
+  if (S.id === 'card') return runCard();
+  if (RUN[S.id]) return RUN[S.id]();
+  await wait(300);
+  show(h('<div class="scr" style="background:#121417"></div>'));
+  await line('', '오후 2시 3분. 회의 끝나고 자리에 앉자마자 휴대폰이 울린다.', 2600, { box: true });
+  clearCap();
+  var a = await sceneIncoming('02-6914-○○○○', '서울');
+  if (a === 'decline') {
+    clue('num', true);
+    var el = sceneSms('02-6914-○○○○', [{ d: '12월 11일 (목)' }]);
+    await wait(900);
+    addMsg($('.lst', el), { html: '[○○지검] 귀하 명의 사건 관련 등기 2회 반송. 금일 18시까지 미확인 시 출석요구서 발송 및 계좌 지급정지 예정. 담당 박○○ 수사관 02-6914-○○○○', t: '오후 2:04' });
+    await wait(700);
+    var c0 = await ask(['문자 번호로 다시 전화한다', '검찰청 대표번호 1301을 직접 찾아 건다'], 0, true);
+    if (c0 === 1) { clue('ip', true); return safeEnd('끝까지 안 속았어요'); }
+  }
+  /* 통화 */
+  var cs = sceneCall('02-6914-○○○○'); callOn(); setClock(14 * 60 + 4);
+  try {
+    await line('박○○ 수사관', '○○지방검찰청 첨단범죄수사팀 박○○ 수사관입니다. 본인 되십니까?');
+    await line('박○○ 수사관', '지금부터 통화 내용은 녹취됩니다. 본인 명의로 개설된 ○○은행 계좌가 금융사기 사건에 쓰여 증거물로 압수되었습니다.');
+    var c1 = await ask(['네? 저는 그런 통장 만든 적 없는데요', '소속이랑 성함 다시 말씀해 주세요'], 9);
+    if (c1 === 1) {
+      await line('박○○ 수사관', '첨단범죄수사팀 박○○, 사번 2019-0417입니다. 의심되시면 검찰청 사이트에서 사건을 직접 조회해 보십시오.');
+    } else {
+      await line('박○○ 수사관', '피해자일 가능성도 있습니다. 그래서 본인 확인 절차부터 진행하겠습니다.');
+    }
+    clue('num', false);
+    await line('박○○ 수사관', '사건 서류는 전자 송달로 보내 드리겠습니다. 인터넷 창을 여시고 제가 불러 드리는 주소를 그대로 입력하십시오.');
+    await line('박○○ 수사관', '211, 234, 117, 62. 슬래시 spo.');
+    var c2 = await ask(['불러 준 대로 주소창에 친다', '숫자 말고 사이트 주소로 알려 주세요'], 8);
+    if (c2 === 1) await line('박○○ 수사관', '수사 중인 사건이라 내부 보안상 도메인은 알려 드릴 수 없습니다. 불러 드린 대로 입력하시면 됩니다.');
+    clue('ip', false);
+    /* 인터넷 */
+    await line('', '통화는 그대로 이어져요. 왼쪽 위 초록 표시를 누르면 통화 화면으로 돌아가요.', 2600, { box: true });
+    clearCap();
+    var web = sceneLookup(); setClock(14 * 60 + 7);
+    await guard(typeUrl(web, '211.234.117.62/spo/case'));
+    await guard(fakeSite(web));
+    /* 영장 */
+    setClock(14 * 60 + 9);
+    sceneWarrant();
+    await wait(800);
+    await line('박○○ 수사관', '확인하셨습니까? 본인 성함 맞으시죠. 구속영장 집행 기한이 18일까지입니다. 그 전에 약식 조사를 받으셔야 합니다.', 0, { box: true });
+    clue('doc', false);
+    var c3 = await ask(['어떻게 하면 되나요?', '제가 직접 검찰청에 가서 확인할게요'], 9, true);
+    if (c3 === 1) await line('박○○ 수사관', '출석하시면 바로 구속 집행됩니다. 그래서 약식으로 진행해 드리는 겁니다. 담당 검사님 연결해 드리겠습니다.', 0, { box: true });
+    /* 검사 */
+    sceneCall('02-6914-○○○○');
+    setClock(14 * 60 + 12);
+    await line('최○○ 검사', '담당 검사 최○○입니다. 많이 놀라셨을 겁니다. 피해자일 가능성이 높으니 차분히 협조해 주십시오.');
+    await line('최○○ 검사', '한 가지 당부드리겠습니다. 누가 계좌번호나 비밀번호를 물어보면 절대 알려 주지 마십시오.');
+    clue('calm', false);
+    await line('최○○ 검사', '보유하신 자산이 범죄 자금과 섞였는지 금융감독원 확인이 필요합니다. 금감원 보안 프로그램 링크를 문자로 보내 드리겠습니다.');
+    clearCap();
+    /* 링크 문자 */
+    await wait(700);
+    await guard(headsUp('메시지', '010-4473-○○○○', '[금융감독원] 자산 보호 점검 앱 설치 안내 hxxp://fss-safe.app/down'));
+    var sm = sceneSms('010-4473-○○○○', [{ d: '12월 11일 (목)' }, { html: '[금융감독원] 자산 보호 점검 앱 설치 안내<br><a>hxxp://fss-safe.app/down</a>', t: '오후 2:13' }]);
+    var c4 = await ask(['링크를 누른다', '"이거 보이스피싱 아니에요?"'], 0, true, function (fin) { $('a', sm).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    if (c4 === 1) {
+      await line('최○○ 검사', '지금 수사기관을 의심하시는 겁니까? 협조하지 않으시면 공무집행방해 혐의가 추가될 수 있습니다.', 0, { box: true });
+      var c5 = await ask(['죄송해요… 누를게요', '그냥 끊는다'], 7, true);
+      if (c5 === 1) { clue('app', true); return again(function () { return safeEnd('끝에 끊어서 돈을 지켰어요'); }); }
+    }
+    /* 차단 화면 */
+    var bk = sceneBlock(); setClock(14 * 60 + 14);
+    await guard(new Promise(function (r) { $('.ok', bk).onclick = function (e) { e.stopPropagation(); r(); }; }));
+    sceneCall('02-6914-○○○○');
+    await line('금감원 ○○○ 과장', '저희 보안 프로그램이라 그렇게 뜨는 겁니다. 설정에서 \"보안 위험 자동 차단\"을 잠시 끄시고 다시 눌러 주십시오.');
+    clue('app', false);
+    clearCap();
+    var st = sceneSettings();
+    var c6 = await ask(['끄지 않고 전화를 끊는다'], 0, true, function (fin) { $('.tg', st).onclick = function (e) { e.stopPropagation(); this.classList.add('off'); $('#swl', st).textContent = '사용 안 함'; setTimeout(function () { fin(1); }, 600); }; });
+    if (c6 === 0) { clues.pop(); clue('app', true); return again(function () { return safeEnd('마지막에 멈춰서 돈을 지켰어요'); }); }
+    /* 원격 조종 */
+    await remote();
+    sceneResult(1);
+  } catch (e) {
+    if (e instanceof Hangup) {
+      var early = clues.length <= 1;
+      return again(function () { clue('hang', true); return safeEnd(early ? '바로 끊고 확인했어요' : '중간에 끊어서 돈을 지켰어요'); });
+    }
+    throw e;
+  }
+}
+
+async function remote() {
+  clearCap(); setClock(14 * 60 + 26);
+  dev.classList.add('glitch'); await wait(700); dev.classList.remove('glitch');
+  var el = show(h('<div class="scr bank"><div class="hd">○○은행</div><div class="bd"><small>입출금 통장</small><div class="bal" id="bal">7,600,000원</div>' +
+    '<div class="f"><small>받는 분</small><div id="to"></div></div><div class="f"><small>보낼 금액</small><div id="amt"></div></div><div class="go" id="gob">보내기</div></div>' +
+    '<span class="tap" style="left:180px;top:420px"></span><div class="rc"><b>손대지 않았는데 화면이 움직여요</b><span>방금 깐 앱이 화면을 넘겨받았어요</span></div></div>'), true);
+  var tap = $('.tap', el);
+  async function typeTo(id, s) { var e = $('#' + id, el); for (var i = 1; i <= s.length; i++) { e.textContent = s.slice(0, i); await wait(90); } }
+  tap.style.top = '250px'; await wait(600); await typeTo('to', '이정아 ○○은행 3021-77');
+  tap.style.top = '318px'; await wait(500); await typeTo('amt', '3,800,000원');
+  tap.style.top = '388px'; await wait(600); $('#gob', el).classList.add('blink'); await wait(800);
+  $('#bal', el).textContent = '3,800,000원'; setClock(14 * 60 + 29);
+  await line('', '잔액이 줄었다. 그런데 화면은 멈추지 않는다.', 2200, { box: true }); clearCap();
+  $('#to', el).textContent = ''; $('#amt', el).textContent = '';
+  await line('', '비대면 신용대출 820만 원이 내 이름으로 승인됐다.', 2400, { box: true }); clearCap();
+  $('#bal', el).textContent = '12,000,000원'; setClock(14 * 60 + 37);
+  await typeTo('to', '김민수 ○○은행 1102-58'); await typeTo('amt', '12,000,000원');
+  $('#gob', el).classList.add('blink'); await wait(900);
+  $('#bal', el).textContent = '0원'; setClock(14 * 60 + 41);
+  await wait(900);
+  callOff();
+  await line('', '통화가 끊겼다. 다시 걸어도 받지 않는다.', 2400, { box: true });
+}
+
+/* ── 이야기: 자녀 사칭 문자 ── */
+var SCAM = '010-8234-○○○○';
+function tm() { var hh = Math.floor(clock / 60); return (hh < 12 ? '오전 ' : '오후 ') + ((hh % 12) || 12) + ':' + String(clock % 60).padStart(2, '0'); }
+function Callback() { this.cb = true; scamOn = false; }
+/* 문자 대화에서 고르기 — 원래 번호로 전화하기는 늘 마지막에 있음 */
+async function reply(lst, opts, tail) {
+  var all = opts.concat(['[저장된 "딸" 번호로 전화하기]']);
+  var i = await ask(all, 0, true, tail);
+  if (i === all.length - 1) throw new Callback();
+  if (i >= 0 && opts[i] && opts[i].charAt(0) !== '[') addMsg(lst, { me: 1, html: esc(opts[i].replace(/^"|"$/g, '')), t: tm() });
+  return i;
+}
+async function them(lst, text, ms) {
+  await wait(ms || 1400); setClock(clock + 1);
+  addMsg(lst, { html: text, t: tm() });
+  play('sms'); if (navigator.vibrate) navigator.vibrate(60);
+}
+function pickPhotos(el) {
+  var sh = h('<div class="sheet"><div class="gt"><span>사진 선택</span><button type="button" disabled>보내기</button></div><div class="gr">' +
+    ['p1', 'idc', 'p2', 'cdf', 'p3', 'cdb', 'p4', 'p5', 'p1'].map(function (c, i) {
+      var inner = c === 'idc' ? '<span class="pv idc"><i></i><b>주민등록증</b><u style="top:40%;width:30%"></u><u style="top:52%;width:38%"></u><u style="top:64%;width:24%"></u></span>' : c === 'cdf' ? '<span class="pv cdf"><i></i><b>5432 ●●●● ●●●● 1208</b></span>' : c === 'cdb' ? '<span class="pv cdb"><i></i><b></b></span>' : '<span class="pv ' + c + '"></span>';
+      return '<div class="ph" data-k="' + c + '">' + inner + '</div>';
+    }).join('') + '</div></div>');
+  el.appendChild(sh);
+  var picked = [], send = $('.gt button', sh);
+  sh.querySelectorAll('.ph').forEach(function (ph) {
+    ph.onclick = function (e) {
+      e.stopPropagation();
+      var k = ph.dataset.k, at = picked.indexOf(ph);
+      if (at >= 0) { picked.splice(at, 1); ph.classList.remove('sel'); } else { picked.push(ph); ph.classList.add('sel'); }
+      picked.forEach(function (p, n) { p.dataset.n = n + 1; });
+      send.disabled = !picked.length;
+    };
+  });
+  return new Promise(function (r) { send.onclick = function (e) { e.stopPropagation(); var html = picked.map(function (p) { return '<span>' + p.innerHTML + '</span>'; }).join(''); sh.remove(); r({ html: html, ks: picked.map(function (p) { return p.dataset.k; }) }); }; });
+}
+function dialog(el, icon, title, body, btns) {
+  var d = h('<div class="dlg"><div class="bx"><div class="ti">' + (icon ? '<i>' + icon + '</i>' : '') + '<span>' + title + '</span></div><p>' + body + '</p><div class="bb">' + btns.map(function (b, i) { return '<button type="button" data-i="' + i + '">' + b + '</button>'; }).join('') + '</div></div></div>');
+  el.appendChild(d);
+  return new Promise(function (r) { d.querySelectorAll('.bb button').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); d.remove(); r(+b.dataset.i); }; }); });
+}
+var APKI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#3e7bff"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5z"/></svg>';
+function sceneUnknown() {
+  return show(h('<div class="scr set"><div class="hd">' + ICON.back + '<span>출처를 알 수 없는 앱 설치</span></div>' +
+    '<div class="sw"><span>이 출처 허용</span><button class="tg off" type="button" aria-label="이 출처 허용"></button></div>' +
+    '<div class="bd">이 출처의 앱을 설치하면 휴대전화와 개인 데이터가 공격에 더 취약해질 수 있습니다. 이러한 앱을 사용하여 발생하는 손상이나 데이터 손실에 대한 책임은 사용자에게 있습니다.</div></div>'), true);
+}
+async function childSafe(where) {
+  clearCap(); say.hidden = true;
+  var el = sceneCall('딸'); $('.t', el).textContent = '연결 중…'; $('.n', el).textContent = '딸';
+  if (!agDone) {
+    /* 다시 흔들기(카드 #1071): 딸이 수업 중이라 안 받는 틈에 사기범 번호로 재촉 문자가 온다 */
+    agDone = true; tauntUsed = true;
+    await wait(2600); $('.t', el).textContent = '연결되지 않음'; beeps(3); await wait(1200);
+    await headsUp('메시지', SCAM, '엄마 답장이 없네ㅠ 나 수업 들어와서 이제 폰 못 봐');
+    var sm = sceneSms(SCAM, [{ d: '12월 11일 (목)' }]); var lst = $('.lst', sm);
+    addMsg(lst, { html: '엄마 답장이 없네ㅠ 나 수업 들어와서 이제 폰 못 봐', t: tm() });
+    await them(lst, '접수 오늘까지래 링크 눌러서 앱만 빨리 깔아줘<br><a>hxxp://m-insure.kr/app</a>', 1500);
+    var k = await ask(['[링크 누르기]', '[한 번 더 "딸" 번호로 전화하기]'], 0, true, function (fin) { var as = lst.querySelectorAll('a'); as[as.length - 1].onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    track('phishing_again', { s: S.id, fell: k !== 1 ? 1 : 0 });
+    if (k !== 1) {
+      clue('callback', false); clue('again2', false);
+      await line('', '링크를 눌러 앱을 깔았다. 설정에서 허용도 켰다.', 2400, { box: true }); clearCap();
+      await childRemote();
+      return sceneResult(1);
+    }
+    clue('again2', true);
+    el = sceneCall('딸'); $('.t', el).textContent = '연결 중…'; $('.n', el).textContent = '딸';
+  }
+  clue('callback', true);
+  await wait(2200); callOn();
+  await line('딸', '엄마? 나 지금 수업 끝나고 나가는 중인데. 폰? 멀쩡한데?', 0);
+  await line('딸', '그거 사기야! 아무것도 보내지 마. 그 번호 차단해.', 0);
+  callOff(); clearCap();
+  sceneResult(0, where);
+}
+async function runChild() {
+  document.title = '보이스피싱 버티기 — 자녀 사칭 문자';
+  show(h('<div class="scr nt"><div class="ls"><b>7:40</b><span>12월 11일 목요일</span></div></div>'));
+  await line('', '저녁 7시 40분. 퇴근길 버스에서 문자가 온다.', 2400, { box: true }); clearCap();
+  var stage = 'first';
+  try {
+    await headsUp('메시지', SCAM, '엄마 나 폰 액정 깨져서 수리 맡겼어ㅠㅠ');
+    var el = sceneSms(SCAM, [{ d: '12월 11일 (목)' }]); var lst = $('.lst', el);
+    addMsg(lst, { html: '엄마 나 폰 액정 깨져서 수리 맡겼어ㅠㅠ', t: tm() });
+    await them(lst, '이거 임시폰이라 전화는 안 돼 문자로 해줘', 1500);
+    var a = await reply(lst, ['"어머 괜찮아? 다친 데는 없고?"', '"너 누구야? 번호가 왜 달라?"'], function () { clue('newnum', false); });
+    if (a === 1) clues[clues.length - 1].hit = true;
+    if (a === 1) { await them(lst, '나지 누구야 ㅋㅋ 폰 깨져서 친구 공기계 빌린 거라니까'); }
+    else await them(lst, '응 난 괜찮아 폰만 박살남ㅠ');
+    stage = 'mid';
+    await them(lst, '근데 폰 보험 처리하려면 엄마 명의로 해야 된대');
+    await them(lst, '엄마 신분증 앞면이랑 카드 앞뒤 사진 좀 찍어서 보내줘', 1600);
+    clue('nocall', false);
+    var b = await reply(lst, ['[사진 보내기]', '"그건 네가 직접 하면 되잖아"']);
+    if (b === 1) clue('idcard', true);
+    if (b === 1) {
+      await them(lst, '나 지금 수업 들어가야 돼서 ㅠㅠ 오늘까지 접수 안 하면 보험 안 된대');
+      await them(lst, '엄마 빨리 ㅠㅠㅠ', 900);
+      b = await reply(lst, ['[사진 보내기]']);
+    }
+    var ph = await guard(pickPhotos(el));
+    addMsg(lst, { me: 1, html: '', t: tm() }).outerHTML;
+    var last = lst.querySelectorAll('.m.me'); last = last[last.length - 1]; last.classList.add('img'); last.innerHTML = ph.html;
+    lst.scrollTop = lst.scrollHeight;
+    var gave = ph.ks.indexOf('idc') >= 0 || ph.ks.indexOf('cdf') >= 0;
+    if (!gave) { await them(lst, '엄마 그거 말고 ㅠ 신분증이랑 카드 사진!!'); ph = await guard(pickPhotos(el)); last = addMsg(lst, { me: 1, html: '', t: tm() }); last.classList.add('img'); last.innerHTML = ph.html; }
+    clues = clues.filter(function (x) { return x.id !== 'idcard'; }); clue('idcard', false);
+    await them(lst, '고마워 엄마!! 사랑해❤');
+    await them(lst, '그리고 보험 접수 앱 깔아야 된대 이거 눌러서 설치해줘<br><a>hxxp://m-insure.kr/app</a>', 1800);
+    var c = await reply(lst, ['[링크 누르기]', '"앱은 왜 엄마 폰에 깔아?"'], function (fin) { var as = lst.querySelectorAll('a'); as[as.length - 1].onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    if (c === 1) { await them(lst, '내 폰이 고장이니까 ㅠ 엄마 폰으로 접수해야 된대 5분이면 돼'); c = await reply(lst, ['[링크 누르기]'], function (fin) { var as = lst.querySelectorAll('a'); as[as.length - 1].onclick = function (e) { e.stopPropagation(); fin(0); }; }); }
+    clue('apk', false);
+    stage = 'late';
+    /* 설치 */
+    var d1 = await guard(dialog(el, APKI, '보험접수.apk', '보안을 위해 이 출처의 알 수 없는 앱을 휴대전화에 설치할 수 없습니다. 설정에서 변경할 수 있습니다.', ['취소', '설정']));
+    if (d1 === 0) { await them(lst, '엄마 설정 눌러서 허용 켜면 돼!! 그래야 깔려', 900); await guard(dialog(el, APKI, '보험접수.apk', '보안을 위해 이 출처의 알 수 없는 앱을 휴대전화에 설치할 수 없습니다. 설정에서 변경할 수 있습니다.', ['설정'])); }
+    var un = sceneUnknown();
+    var t1 = await ask(['[허용 안 하고 "딸" 번호로 전화하기]'], 0, true, function (fin) { $('.tg', un).onclick = function (e) { e.stopPropagation(); this.classList.remove('off'); setTimeout(function () { fin(1); }, 600); }; });
+    if (t1 === 0) throw new Callback();
+    var inst = show(h('<div class="scr" style="background:#f2f2f6"></div>'), true);
+    await guard(dialog(inst, APKI, '보험접수', '이 앱을 설치하시겠습니까?', ['취소', '설치']).then(function (i) { return i; }));
+    var pg = dialog(inst, APKI, '보험접수', '설치 중…<div class="bar2"><b></b></div>', []);
+    await wait(60); var bar = $('.bar2 b', inst); if (bar) bar.style.width = '100%';
+    await wait(2400); var dd = $('.dlg', inst); if (dd) dd.remove();
+    await guard(dialog(inst, APKI, '보험접수', '앱이 설치되었습니다.', ['완료', '열기']));
+    await childRemote();
+    sceneResult(1);
+  } catch (e) {
+    if (e instanceof Callback || e instanceof Hangup) return childSafe(stage === 'first' ? '처음부터 의심했어요' : stage === 'mid' ? '사진 보내기 전에 확인했어요' : '마지막에 전화해서 돈을 지켰어요');
+    throw e;
+  }
+}
+async function childRemote() {
+  clearCap(); setClock(clock + 2);
+  dev.classList.add('glitch'); await wait(600); dev.classList.remove('glitch');
+  var el = show(h('<div class="scr nt"><div class="ls"><b id="lt"></b><span>12월 11일 목요일</span></div><div class="q"></div></div>'));
+  $('#lt', el).textContent = ((Math.floor(clock / 60) % 12) || 12) + ':' + String(clock % 60).padStart(2, '0');
+  await line('', '화면이 꺼졌다. 폰이 손에서 따뜻해진다.', 2200, { box: true }); clearCap();
+  var q = $('.q', el);
+  var feed = [
+    [3, '○○은행', '비대면 계좌 개설 완료', '김○○ 님 명의 입출금 계좌가 개설되었습니다.'],
+    [4, '○○카드', '카드론 승인', '카드론 5,000,000원이 승인되어 입금되었습니다.'],
+    [2, '○○은행', '입금 5,000,000원', '○○카드 카드론 → 302-1187-44○○-○○'],
+    [3, '○○은행', '출금 9,230,000원', '정윤호 · 모바일 이체 · 잔액 0원'],
+    [1, '메시지', SCAM, '엄마 고마워 ㅎㅎ']
+  ];
+  for (var i = 0; i < feed.length; i++) {
+    setClock(clock + feed[i][0]);
+    $('#lt', el).textContent = ((Math.floor(clock / 60) % 12) || 12) + ':' + String(clock % 60).padStart(2, '0');
+    q.insertBefore(h('<div><small>' + feed[i][1] + ' · 지금</small><b>' + esc(feed[i][2]) + '</b><p>' + esc(feed[i][3]) + '</p></div>'), q.firstChild);
+    if (navigator.vibrate) navigator.vibrate(120);
+    await wait(1500);
+  }
+  await line('', '다음 날 아침, 진짜 딸한테서 전화가 온다. "엄마, 나한테 문자 보낸 적 있어?"', 3200, { box: true });
+}
+
+/* ── 이야기: 택배 문자 ── */
+var PSMS = '070-4392-○○○○', PURL = 'kr-dlvr.top/t/8812';
+function Stop(where) { this.where = where; scamOn = false; }
+function webPage(url, html) {
+  var el = show(h('<div class="scr web"><div class="url"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tx">' + url + '</span></div><div class="bar"></div><div class="pg"><div class="pc">' + html + '</div></div></div>'), true);
+  requestAnimationFrame(function () { $('.bar', el).classList.add('go'); setTimeout(function () { $('.bar', el).style.opacity = 0; }, 1100); });
+  return el;
+}
+var PGNB = '<div class="gnb"><b>○○택배</b><span>고객센터 1588-○○○○</span></div>';
+function autofill(el, items) {
+  var bar = h('<div class="af">' + items.map(function (t, i) { return '<button type="button" data-i="' + i + '">' + t + '</button>'; }).join('') + '</div>');
+  el.appendChild(bar);
+  return new Promise(function (r) { bar.querySelectorAll('button').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); bar.remove(); r(+b.dataset.i); }; }); });
+}
+async function parcelSafe(where) {
+  clearCap(); say.hidden = true;
+  if (where === 'shop') {
+    clue('shop', true);
+    var el = show(h('<div class="scr shop"><div class="hd">' + ICON.back + '<span>주문 상세</span></div>' +
+      '<div class="cd" style="top:calc(env(safe-area-inset-top) + 92px)"><small>12월 10일 주문</small><b>오늘 도착 예정</b><p>러닝화 260mm · 89,000원</p></div>' +
+      '<div class="cd tl" style="top:calc(env(safe-area-inset-top) + 210px)"><div><span>배송 출발</span><span>오전 9:12</span></div><div><span>배송지 도착</span><span>오전 6:40</span></div><div><span>상품 인수</span><span>12/10 오후 6:05</span></div></div></div>'), true);
+    await wait(900);
+    await line('', '주소 문제는 없었다. 운동화는 오늘 온다.', 2400, { box: true });
+    clearCap(); return sceneResult(0, '링크를 안 눌렀어요');
+  }
+  var c = sceneCall('○○카드 고객센터'); $('.n', c).textContent = '○○카드 고객센터'; callOn();
+  await line('○○카드 상담원', '확인해 보니 방금 해외 승인 요청이 있었는데 인증이 안 돼서 결제는 안 됐어요.', 0);
+  await line('○○카드 상담원', '카드 정보가 넘어갔으니 이 카드는 지금 정지하고 새로 보내 드릴게요.', 0);
+  callOff(); clearCap();
+  sceneResult(0, where === 'otp' ? '인증 문자를 읽고 멈췄어요' : '결제 전에 멈췄어요');
+}
+async function runParcel() {
+  document.title = '보이스피싱 버티기 — 택배 문자';
+  show(h('<div class="scr nt"><div class="ls"><b>11:20</b><span>12월 11일 목요일</span></div></div>'));
+  await line('', '오전 11시 20분. 회의 자료를 넘기다 문자가 온다.', 2400, { box: true }); clearCap();
+  try {
+    var txt = '[국제발신] 고객님 택배가 주소 불일치로 보관 중입니다. 주소 수정 후 재배송 신청하세요.';
+    await headsUp('메시지', PSMS, txt);
+    var el = sceneSms(PSMS, [{ d: '12월 11일 (목)' }]); var lst = $('.lst', el);
+    addMsg(lst, { html: esc(txt) + '<br><a>https://' + PURL + '</a>', t: tm() });
+    clue('dom', false);
+    var a = await ask(['[링크 누르기]', '[운동화 산 쇼핑 앱에서 배송 조회하기]'], 0, true, function (fin) { $('a', lst).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    if (a === 1) { clues.pop(); throw new Stop('shop'); }
+    /* 가짜 조회 페이지 */
+    var w = webPage(PURL, PGNB + '<h2>배송 조회</h2><p class="inv">운송장 번호 5821-****-3307</p>' +
+      '<div class="trk"><div><span>상품 인수</span><span>12.10 18:05</span></div><div><span>간선 하차</span><span>12.11 04:12</span></div><div class="warn"><span>배송 보류 · 주소 불일치</span><span>12.11 09:30</span></div></div>' +
+      '<p class="msg2">도로명 주소가 확인되지 않아 상품이 보관 중입니다. 48시간 안에 주소를 수정하지 않으면 발송처로 반송됩니다.</p>' +
+      '<button class="btn" type="button" id="b1">주소 수정하고 재배송 신청</button><div class="ft">○○택배 | 사업자등록번호 ○○○-○○-○○○○○<br>Copyright © ○○ Logistics. All rights reserved.</div>');
+    await guard(new Promise(function (r) { $('#b1', w).onclick = function (e) { e.stopPropagation(); r(); }; }));
+    setClock(clock + 1);
+    w = webPage(PURL.replace('t/8812', 'addr'), PGNB + '<h2>배송지 수정</h2><p class="inv">정확한 주소를 입력하면 오늘 재배송돼요.</p>' +
+      '<label>받는 분</label><div class="in e" id="f1">이름</div><label>휴대폰 번호</label><div class="in e" id="f2">010-0000-0000</div><label>주소</label><div class="in e" id="f3">도로명 주소</div>' +
+      '<button class="btn" type="button" id="b2" disabled>다음</button><div class="ft"></div>');
+    var af = await guard(autofill(w, ['저장된 주소 <small>집 · 김○○ · 서울 ○○구 ○○로 12</small>']));
+    $('#f1', w).textContent = '김○○'; $('#f2', w).textContent = '010-●●●●-5521'; $('#f3', w).textContent = '서울 ○○구 ○○로 12, 803호';
+    w.querySelectorAll('.in').forEach(function (x) { x.classList.remove('e'); }); $('#b2', w).disabled = false;
+    await guard(new Promise(function (r) { $('#b2', w).onclick = function (e) { e.stopPropagation(); r(); }; }));
+    /* 수수료 결제 */
+    w = webPage(PURL.replace('t/8812', 'pay'), PGNB + '<h2>재배송 수수료 결제</h2><p class="inv">주소 불일치로 인한 재배송은 수수료가 부과됩니다.</p>' +
+      '<div class="fee"><span>재배송 수수료</span><b>1,500원</b></div>' +
+      '<label>카드 번호</label><div class="in e" id="c1">0000 0000 0000 0000</div>' +
+      '<div class="row2" style="margin-top:12px"><div class="in e" id="c2">MM/YY</div><div class="in e" id="c3">CVC</div></div>' +
+      '<label>카드 비밀번호 앞 2자리</label><div class="in e" id="c4">●●</div>' +
+      '<button class="btn" type="button" id="b3" disabled>1,500원 결제하기</button><div class="ft"></div>');
+    await guard(autofill(w, ['저장된 카드 <small>○○카드 ●●●● 1208</small>']));
+    $('#c1', w).textContent = '5432 ●●●● ●●●● 1208'; $('#c2', w).textContent = '08/29'; $('#c1', w).classList.remove('e'); $('#c2', w).classList.remove('e');
+    clue('fee', false);
+    var b = await ask(['[CVC와 카드 비밀번호 앞 2자리까지 넣기]', '[재배송비에 카드 비밀번호? 여기서 멈추기]'], 0, true);
+    if (b === 1) { clues.pop(); clue('fee', true); throw new Stop('form'); }
+    $('#c3', w).textContent = '●●●'; $('#c4', w).textContent = '●●'; $('#c3', w).classList.remove('e'); $('#c4', w).classList.remove('e'); $('#b3', w).disabled = false;
+    await guard(new Promise(function (r) { $('#b3', w).onclick = function (e) { e.stopPropagation(); r(); }; }));
+    setClock(clock + 1);
+    /* 본인 인증 */
+    w = webPage(PURL.replace('t/8812', 'auth'), PGNB + '<h2>본인 인증</h2><p class="inv">결제를 마치려면 휴대폰으로 받은 인증번호 6자리를 입력하세요.</p>' +
+      '<div class="otpbox"><span></span><span></span><span></span><span></span><span></span><span></span></div><p class="tmr">남은 시간 2:59</p>' +
+      '<button class="btn" type="button" id="b4" disabled>인증하고 결제 완료</button><div class="ft"></div>');
+    await wait(1400);
+    var otp = '[Web발신] [○○카드] 인증번호 [482913] 타인에게 절대 알려주지 마세요. 해외 승인 요청 1,298,000원 GLOBAL GIFT STORE';
+    $('#huB').style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    headsUp('메시지', '○○카드', otp).then(function () {});
+    clue('otp', false);
+    var c = await ask(['[인증번호 넣기]', '[인증 문자 끝까지 읽기]'], 0, true);
+    $('#hu').classList.remove('on'); $('#huB').style.cssText = '';
+    if (c === 1) {
+      await line('', '"…해외 승인 요청 1,298,000원 GLOBAL GIFT STORE"', 2600, { box: true }); clearCap();
+      var d = await ask(['[수수료 1,500원 인증이겠지, 넣기]', '[멈추고 카드사에 전화하기]'], 0, true);
+      if (d === 1) { clues.pop(); clue('otp', true); throw new Stop('otp'); }
+    }
+    var bx = w.querySelectorAll('.otpbox span'); '482913'.split('').forEach(function (ch, i) { bx[i].textContent = ch; });
+    $('#b4', w).disabled = false;
+    await guard(new Promise(function (r) { $('#b4', w).onclick = function (e) { e.stopPropagation(); r(); }; }));
+    webPage(PURL.replace('t/8812', 'done'), PGNB + '<h2>재배송 신청 완료</h2><p class="msg2">재배송이 접수되었습니다. 오늘 중 배송될 예정입니다.</p><div class="ft"></div>');
+    await wait(1800);
+    var nt = show(h('<div class="scr nt"><div class="ls"><b id="lt"></b><span>12월 11일 목요일</span></div><div class="q"></div></div>'));
+    var q = $('.q', nt);
+    var feed = [[1, '○○카드', '승인 1,500원', '재배송 수수료 · 일시불'], [1, '○○카드', '해외 승인 1,298,000원', 'GLOBAL GIFT STORE · 일시불'], [1, '○○카드', '해외 승인 798,000원', 'GLOBAL GIFT STORE · 일시불']];
+    for (var i = 0; i < feed.length; i++) {
+      setClock(clock + feed[i][0]); $('#lt', nt).textContent = ((Math.floor(clock / 60) % 12) || 12) + ':' + String(clock % 60).padStart(2, '0');
+      q.insertBefore(h('<div><small>' + feed[i][1] + ' · 지금</small><b>' + esc(feed[i][2]) + '</b><p>' + esc(feed[i][3]) + '</p></div>'), q.firstChild);
+      if (navigator.vibrate) navigator.vibrate(120); await wait(1400);
+    }
+    await line('', '운동화는 그날 저녁 문 앞에 와 있었다. 주소는 처음부터 맞았다.', 3000, { box: true });
+    sceneResult(1);
+  } catch (e) {
+    if (e instanceof Stop) return parcelSafe(e.where);
+    throw e;
+  }
+}
+
+/* ── 이야기: 저금리 대출 문자 ── */
+var LSMS = '02-3471-○○○○', LCALL = '1588-○○○○', LCAP = '02-6295-○○○○';
+function callAs(name) { var c = sceneCall(name); $('.n', c).textContent = name; return c; }
+async function loanSafe(where) {
+  clearCap(); say.hidden = true; callOff();
+  if (where === 'delete') {
+    show(h('<div class="scr nt"><div class="ls"><b>1:11</b><span>12월 11일 목요일</span></div></div>'));
+    await line('', '문자를 지우고 그 번호를 차단했다. 대출은 거래하는 ○○캐피탈 앱에서 금리부터 다시 보기로 했다.', 3000, { box: true });
+    clearCap(); clue('govsms', true); return sceneResult(0, '문자를 지웠어요');
+  }
+  if (where === 'teller') {
+    show(h('<div class="scr nt"><div class="ls"><b>3:20</b><span>○○은행 ○○역 지점</span></div></div>'));
+    await line('창구 직원', '혹시 대출을 갚으라고 직원이 현금을 받으러 온다고 했나요? 요즘 많이 일어나는 보이스피싱이에요.', 0, { box: true });
+    await line('창구 직원', '○○캐피탈에 저희가 같이 전화해 볼게요.', 0, { box: true });
+    clearCap(); return sceneResult(0, '은행 창구에서 멈췄어요');
+  }
+  callAs('○○캐피탈 고객센터'); callOn();
+  await line('○○캐피탈 상담원', '고객님 대출에 약정 위반은 없습니다. 저희는 직원이 현금을 받으러 가지 않습니다.', 0);
+  await line('○○캐피탈 상담원', '그 전화는 사기로 보입니다. 받으신 번호는 112에 신고해 주세요.', 0);
+  callOff(); clearCap(); clue('capcall', true);
+  sceneResult(0, where === 'early' ? '대표번호로 바로 확인했어요' : '돈을 찾기 전에 확인했어요');
+}
+async function runLoan() {
+  document.title = '보이스피싱 버티기 — 저금리 대출 문자';
+  show(h('<div class="scr nt"><div class="ls"><b>1:10</b><span>12월 11일 목요일</span></div></div>'));
+  await line('', '오후 1시 10분. 점심 먹고 이번 달 이자 빠져나간 걸 본 참이다.', 2600, { box: true }); clearCap();
+  var stage = 'early';
+  try {
+    var txt = '[Web발신] (광고) 정부지원 서민금융 저금리 대환대출 안내. 기존 고금리 대출을 최저 3.2%로 갈아타세요. 오늘 신청 시 당일 실행. 상담 ' + LCALL + ' 무료거부 080-○○○-○○○○';
+    await headsUp('메시지', LSMS, txt);
+    var el = sceneSms(LSMS, [{ d: '12월 11일 (목)' }]);
+    addMsg($('.lst', el), { html: esc(txt), t: tm() });
+    clue('govsms', false);
+    var a = await ask(['[상담 번호로 전화하기]', '[문자 지우고 차단하기]'], 0, true);
+    if (a === 1) { clues.pop(); throw new Stop('delete'); }
+    callAs(LCALL); callOn(); setClock(clock + 2);
+    await line('○○저축은행 김○○ 팀장', '네, ○○저축은행 서민금융 상담팀 김○○ 팀장입니다. 고객님, 기존 대출 금리가 어떻게 되십니까?');
+    await line('○○저축은행 김○○ 팀장', '15.9%시면 이자를 많이 내고 계셨네요. 정부지원 대상이셔서 3.2%로 1,500만 원까지 대환이 가능합니다. 바로 심사 넣어 드리겠습니다.');
+    await line('', '3분 뒤', 1400, { box: true }); clearCap(); setClock(clock + 3);
+    await line('○○저축은행 김○○ 팀장', '승인 나왔습니다. 다만 한 가지 문제가 있습니다. ○○캐피탈 대출이 남아 있으면 이중 대출이라 실행이 안 됩니다.');
+    await line('○○저축은행 김○○ 팀장', '기존 대출을 오늘 먼저 상환하셔야 합니다. ○○캐피탈에서 곧 연락드릴 겁니다.');
+    clue('repay', false);
+    var b = await ask(['"알겠어요, 어떻게 하면 돼요?"', '"새 대출로 기존 걸 갚으면 되잖아요"', '[끊고 ○○캐피탈 앱의 대표번호로 걸기]'], 10);
+    if (b === 2) { clues.pop(); clue('repay', true); throw new Stop('early'); }
+    if (b === 1) await line('○○저축은행 김○○ 팀장', '그렇게 하시면 이중 대출로 신용불량자로 등록됩니다. 그래서 다른 분들도 먼저 상환하고 받으십니다.');
+    callOff(); clearCap();
+    /* 두 번째 전화 */
+    stage = 'mid';
+    await wait(800);
+    var ic = await sceneIncoming(LCAP, '서울');
+    if (ic === 'decline') { throw new Stop('early'); }
+    callAs(LCAP); callOn(); setClock(clock + 6);
+    await line('○○캐피탈 채권관리팀', '○○캐피탈 채권관리팀입니다. 고객님, 타 금융사에 대출 신청하셨죠? 저희 약정 위반에 해당합니다.');
+    await line('○○캐피탈 채권관리팀', '오늘 중으로 1,200만 원 일시 상환하시면 위약금은 면제해 드리겠습니다. 담당 직원이 방문해서 현금으로 수납합니다.');
+    clue('twocall', false);
+    var c = await ask(['"알겠어요, 현금으로 준비할게요"', '"앱에서 바로 갚으면 안 돼요?"', '[끊고 ○○캐피탈 앱의 대표번호로 걸기]'], 10);
+    if (c === 2) { clues.pop(); clue('twocall', true); throw new Stop('mid'); }
+    if (c === 1) await line('○○캐피탈 채권관리팀', '위약 건은 앱으로 처리되지 않고, 직원이 직접 방문해 수납합니다. 오늘 처리 안 하시면 법무팀으로 이관됩니다.');
+    clue('cash', false);
+    callOff(); clearCap();
+    /* 은행 창구 */
+    setClock(15 * 60 + 18);
+    show(h('<div class="scr nt"><div class="ls"><b>3:18</b><span>○○은행 ○○역 지점</span></div></div>'));
+    await line('', '은행 창구. 1,200만 원을 현금으로 찾겠다고 했다.', 2200, { box: true });
+    await line('창구 직원', '큰 금액이라 여쭤볼게요. 현금은 어디에 쓰실 건가요?', 0, { box: true });
+    var d = await ask(['"이사 비용이에요" (상담원이 시킨 대로)', '"대출 갚으려고요. 직원이 받으러 온대요"'], 9, true);
+    if (d === 1) { clue('teller', true); throw new Stop('teller'); }
+    clue('teller', false);
+    await line('', '봉투에 1,200만 원을 넣었다.', 1800, { box: true });
+    setClock(16 * 60 + 2);
+    await line('', '오후 4시, ○○역 2번 출구. 회색 패딩을 입은 남자가 다가온다. "○○캐피탈에서 나왔습니다."', 3400, { box: true });
+    await line('', '남자는 봉투를 받고 "완납 처리 문자 갈 거예요" 하고 계단을 내려갔다.', 3000, { box: true });
+    await line('', '문자는 오지 않았다. 김 팀장 번호는 꺼져 있다.', 2600, { box: true });
+    clearCap(); sceneResult(1);
+  } catch (e) {
+    if (e instanceof Stop) return afterStop(function () { return loanSafe(e.where); });
+    if (e instanceof Hangup) return again(function () { return loanSafe(stage); });
+    throw e;
+  }
+}
+
+/* ── 이야기: 주식 리딩방 ── */
+var TURL = 'ox-trade.vip';
+function sceneGroup(title, n) {
+  return show(h('<div class="scr grp"><div class="hd">' + ICON.back + '<span>' + esc(title) + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</div><div class="lst"></div><div class="in">메시지 입력</div></div>'), true);
+}
+function gsay(el, who, html, me) {
+  var lst = $('.lst', el);
+  var b = h('<div class="gm' + (me ? ' me' : '') + '">' + (me ? '' : '<span class="pf">' + esc(who.charAt(0)) + '</span>') + '<div class="bd">' + (me ? '' : '<div class="nm">' + esc(who) + '</div>') + '<div class="bb">' + html + '</div><div class="t">' + tm() + '</div></div></div>');
+  lst.appendChild(b); lst.scrollTop = lst.scrollHeight; if (!me) play('chat'); return b;
+}
+function profitShot(won, pct) { return '<div class="shot"><small>평가손익</small><b>+' + won + '원</b><i>수익률 +' + pct + '%</i><svg width="168" height="34" viewBox="0 0 168 34"><polyline fill="none" stroke="#e0313a" stroke-width="2" points="0,30 20,27 38,29 56,22 74,24 92,16 110,18 128,10 148,8 168,2"/></svg></div>'; }
+async function feed(el, items) { for (var i = 0; i < items.length; i++) { await wait(items[i][2] || 1300); setClock(clock + (items[i][3] || 0)); gsay(el, items[i][0], items[i][1]); } }
+function tradeApp(bal, inv, pct) {
+  return webPage(TURL, '<div class="tr"><div class="gnb" style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="color:#e0313a;font-size:17px">OX TRADE</b><span style="font-size:12px;color:#888">VIP 회원</span></div>' +
+    '<div class="top"><small>총 평가금액</small><b>' + bal + '원</b><span class="up">▲ ' + inv + '원 (+' + pct + '%)</span></div>' +
+    '<div class="tabs2"><span class="on">보유 종목</span><span>주문</span><span>입출금</span></div>' +
+    '<div class="hold"><span>○○바이오<small>1,240주</small></span><span>+31.4%<small>수익</small></span></div>' +
+    '<div class="hold"><span>○○반도체<small>310주</small></span><span>+18.2%<small>수익</small></span></div>' +
+    '<div class="acts"><button type="button" id="dep">입금</button><button type="button" class="p" id="wd">출금</button></div><div class="ft" style="font-size:10px;color:#aaa;padding:20px 16px 120px">OX TRADE Co., Ltd. 글로벌 자산운용</div></div>');
+}
+async function stockSafe(where) {
+  clearCap(); say.hidden = true;
+  if (where === 'leave') {
+    show(h('<div class="scr nt"><div class="ls"><b>9:12</b><span>12월 11일 목요일</span></div></div>'));
+    await line('', '방을 나왔다. 수익 인증이 너무 많아서 오히려 이상했다.', 2600, { box: true });
+    clearCap(); clue('free', true); return sceneResult(0, '방을 나왔어요');
+  }
+  webPage('fine.fss.or.kr', '<div class="gnb"><b style="color:#173b7a">파인</b><span>금융소비자 정보포털</span></div><h2>제도권 금융회사 조회</h2><p class="inv">회사명: OX TRADE</p><p class="msg2" style="color:#b42020">조회 결과가 없습니다.</p><div class="ft"></div>');
+  await wait(900);
+  await line('', '등록된 금융회사가 아니었다. 입금 계좌도 회사 이름이 아니라 개인 이름이었다.', 3000, { box: true });
+  clearCap(); clue('unreg', true); sceneResult(0, '입금 전에 조회했어요');
+}
+async function runStock() {
+  document.title = '보이스피싱 버티기 — 주식 리딩방';
+  show(h('<div class="scr nt"><div class="ls"><b>9:05</b><span>12월 11일 목요일</span></div></div>'));
+  await line('', '밤 9시 5분. 오늘도 단톡방 알림이 쌓여 있다.', 2200, { box: true }); clearCap();
+  var room = sceneGroup('VIP 수익 인증방', 412);
+  try {
+    await feed(room, [
+      ['최 교수', '오늘 추천드린 ○○바이오 장 시작 직후 들어가신 분들 축하드립니다.', 500],
+      ['행복한하루', '교수님 덕분에 +38% 익절했습니다 감사합니다', 1200],
+      ['행복한하루', profitShot('4,210,000', '38.2'), 900],
+      ['부자되자77', '저도 인증합니다 이번 달만 세 번째예요', 1300],
+      ['부자되자77', profitShot('1,870,000', '24.6'), 900],
+      ['김 비서', '아직 VIP 아니신 분들은 1:1로 연락 주세요. 이번 주 공모주 우선 배정은 VIP만 가능합니다.', 1500]
+    ]);
+    clue('free', false);
+    var a = await ask(['[김 비서와 1:1 대화하기]', '[방 나가기]'], 0, true);
+    if (a === 1) { clues.pop(); throw new Stop('leave'); }
+    var dm = sceneGroup('김 비서');
+    gsay(dm, '나', '안녕하세요 VIP 문의드려요', 1);
+    await feed(dm, [
+      ['김 비서', '반갑습니다 회원님! VIP는 저희 전용 거래 앱에서 교수님 종목을 똑같이 따라 사시면 돼요.', 1300, 1],
+      ['김 비서', '처음엔 300만 원으로 시작해 보세요. 수익 안 나면 전액 돌려드려요.', 1500],
+      ['김 비서', '가입 링크예요 <a>https://' + TURL + '/join</a>', 1200]
+    ]);
+    await ask(['[링크 누르기]'], 0, true, function (fin) { var as = dm.querySelectorAll('a'); as[as.length - 1].onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    var w = webPage(TURL + '/deposit', '<div class="tr"><div class="gnb" style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="color:#e0313a;font-size:17px">OX TRADE</b><span style="font-size:12px;color:#888">입금</span></div>' +
+      '<p class="inv" style="padding:14px 16px 0;font-size:14px;color:#555">아래 계좌로 입금하면 10분 안에 거래 금액이 충전됩니다.</p><div class="acct">은행 <b>○○은행</b><br>계좌 <b>356-0918-44○○-○○</b><br>예금주 <b>박○○(오엑스운용)</b><br>금액 <b>3,000,000원</b></div></div>');
+    clue('unreg', false);
+    var b = await ask(['[300만 원 입금하기]', '[파인에서 등록된 회사인지 조회하기]'], 0, true);
+    if (b === 1) { clues.pop(); throw new Stop('fine'); }
+    setClock(clock + 3);
+    await headsUp('○○은행', '출금 3,000,000원', '박○○(오엑스운용) · 잔액 17,150,000원');
+    /* 사흘 뒤 */
+    await line('', '사흘 뒤', 1400, { box: true }); clearCap();
+    setClock(21 * 60 + 40);
+    w = tradeApp('3,812,000', '812,000', '27.1');
+    await wait(1200);
+    await line('김 비서', '수익 잘 나고 있죠? 출금도 자유로워요. 조금 빼 보세요.', 0, { box: true });
+    await ask(['[30만 원 출금 신청하기]'], 0, true, function (fin) { $('#wd', w).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    clearCap(); await wait(800);
+    await headsUp('○○은행', '입금 300,000원', '오엑스운용 · 잔액 17,450,000원');
+    clue('bait', false);
+    await line('김 비서', '들어왔죠? 이번 주 공모주 VIP 배정은 1,000만 원부터예요. 상장 첫날 +160% 나온 종목이에요.', 0, { box: true });
+    clue('ipo', false);
+    var c = await ask(['[1,000만 원 더 넣기]', '[이상하다, 남은 돈 전부 출금 신청하기]'], 0, true);
+    clearCap();
+    var more = c === 0;
+    if (more) {
+      setClock(clock + 4);
+      await headsUp('○○은행', '출금 10,000,000원', '박○○(오엑스운용) · 잔액 7,450,000원');
+      await line('', '이틀 뒤', 1400, { box: true }); clearCap();
+      w = tradeApp('17,840,000', '5,140,000', '40.5');
+      await wait(1200);
+      await line('', '이 정도면 됐다. 전부 출금을 누른다.', 2000, { box: true }); clearCap();
+    } else {
+      clues.pop(); clue('ipo', true);
+    }
+    var tax = more ? '3,920,000' : '767,000';
+    webPage(TURL + '/withdraw', '<div class="tr"><div class="gnb" style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="color:#e0313a;font-size:17px">OX TRADE</b><span style="font-size:12px;color:#888">출금</span></div>' +
+      '<div class="warn2"><b>출금 보류</b><br>수익금 출금은 양도소득세 22%를 먼저 납부해야 처리됩니다. 세금 ' + tax + '원을 아래 계좌로 입금하면 즉시 출금됩니다.</div><div class="acct">계좌 <b>356-0918-44○○-○○</b><br>예금주 <b>박○○(오엑스운용)</b></div></div>');
+    clue('tax', false);
+    var d = await ask(['[세금 ' + tax + '원 내기]', '[112에 신고하기]'], 0, true);
+    var paid = d === 0;
+    if (!paid) { clues.pop(); clue('tax', true); }
+    var lost = 3000000 - 300000 + (more ? 10000000 : 0) + (paid ? (more ? 3920000 : 767000) : 0);
+    var man = function (n) { var m = Math.floor(n / 10000), r = n % 10000; return m.toLocaleString('ko-KR') + '만' + (r ? ' ' + r.toLocaleString('ko-KR') + '원' : ' 원'); };
+    if (paid) {
+      await line('', '세금을 보냈다. 이번엔 "출금 계좌 인증 오류, 보증금 500만 원"이 떴다.', 2800, { box: true });
+      await line('', '김 비서는 답이 없다. 단톡방에서는 강제로 내보내졌다.', 2600, { box: true });
+    } else {
+      await line('', '신고했지만 돈을 보낸 계좌는 이미 비어 있었다.', 2600, { box: true });
+    }
+    clearCap();
+    var rows = [];
+    if (paid) rows.push(['박○○(오엑스운용)', hm(clock) + ' · 모바일 이체', '-' + (more ? '3,920,000' : '767,000') + '원', '', 1]);
+    if (more) rows.push(['박○○(오엑스운용)', '12/13 · 모바일 이체', '-10,000,000원', '', 1]);
+    rows.push(['오엑스운용', '12/14 · 입금', '+300,000원', '', 0], ['박○○(오엑스운용)', '12/11 · 모바일 이체', '-3,000,000원', '', 1]);
+    var left = 20150000 - lost;
+    S.lostTx = function () { return rows; };
+    S.lostBal = left.toLocaleString('ko-KR') + '원';
+    S.lostShort = man(lost);
+    S.lostDays = more ? '닷새' : '나흘';
+    S.lostSub = '12월 11일부터 ' + S.lostDays + ' 동안';
+    S.lostTitle = man(lost) + '을 잃었어요';
+    sceneResult(1);
+  } catch (e) {
+    if (e instanceof Stop) return stockSafe(e.where);
+    throw e;
+  }
+}
+
+/* ── 이야기: 중고거래 안전결제 ── */
+var PAYURL = 'okpay-safetrade.com/order/52817';
+async function tradeSafe(where) {
+  clearCap(); say.hidden = true;
+  if (where === 'meet') {
+    await wait(1600);
+    await line('', '판매자는 "그럼 다른 분께 팔게요" 한 줄을 남기고 답이 없어졌다.', 2800, { box: true });
+    clearCap(); clue('meet', true); return sceneResult(0, '직거래하자고 했어요');
+  }
+  webPage('ecrm.police.go.kr', '<div class="gnb"><b style="color:#173b7a">사이버범죄 신고시스템</b><span>경찰청</span></div><h2>인터넷 사기 의심 전화·계좌번호 조회</h2><p class="inv">○○은행 5621-0447-○○○○</p><p class="msg2" style="color:#b42020">최근 3개월 사기 신고 7건이 있습니다.</p><div class="ft"></div>');
+  await wait(900);
+  await line('', '입금하지 않았다. 판매자를 신고하고 차단했다.', 2400, { box: true });
+  clearCap(); clue('lookup', true); sceneResult(0, '입금 전에 조회했어요');
+}
+async function runTrade() {
+  document.title = '보이스피싱 버티기 — 중고거래 안전결제';
+  show(h('<div class="scr nt"><div class="ls"><b>10:30</b><span>12월 11일 목요일</span></div></div>'));
+  await line('', '밤 10시 30분. 찜해 둔 아이패드 판매자에게서 답이 왔다.', 2400, { box: true }); clearCap();
+  var el = sceneGroup('이패드팝니다');
+  el.classList.add('trade');
+  el.appendChild(h('<div class="item"><i></i><div><b>아이패드 에어 6세대 128GB 풀박스</b><span>550,000원<small>○○마켓 · 거래 가능</small></span></div></div>'));
+  try {
+    gsay(el, '나', '안녕하세요, 아이패드 아직 있나요?', 1);
+    await feed(el, [
+      ['이패드팝니다', '네 있어요! 이사 가서 급처하는 거라 싸게 올렸어요', 1300, 1],
+      ['이패드팝니다', '근데 제가 지방이라 직거래는 어렵고 택배 거래만 돼요', 1400],
+      ['이패드팝니다', '대신 ○○페이 안전결제로 하시면 물건 받고 구매확정해야 돈이 저한테 오니까 안전해요', 1700]
+    ]);
+    clue('cheap', false);
+    var a = await ask(['"네 좋아요, 안전결제로 할게요"', '"근처까지 갈게요, 직거래로 해요"'], 0, true);
+    if (a === 1) { gsay(el, '나', '제가 근처까지 갈게요, 직거래로 해요', 1); clues.pop(); clue('cheap', true); throw new Stop('meet'); }
+    gsay(el, '나', '네 좋아요 안전결제로 할게요', 1);
+    await feed(el, [['이패드팝니다', '결제 링크 보내드릴게요. 택배비 포함 55만 원이에요<br><a>https://' + PAYURL + '</a>', 1500, 1]]);
+    clue('offapp', false);
+    await ask(['[링크 누르기]'], 0, true, function (fin) { var as = el.querySelectorAll('a'); as[as.length - 1].onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    var w = webPage(PAYURL, '<div class="sp"><div class="gnb"><b style="color:#2d63e8">○○페이 안전거래</b><span>구매자 보호</span></div>' +
+      '<div class="steps"><span class="on">1 결제</span><span>2 배송</span><span>3 구매확정</span></div>' +
+      '<h2>주문 정보</h2><div class="fee"><span>아이패드 에어 6세대 128GB</span><b>550,000원</b></div>' +
+      '<p class="msg2">구매확정 전까지 결제 금액은 ○○페이가 안전하게 보관합니다. 아래 가상계좌로 30분 안에 입금하세요.</p>' +
+      '<div class="acct" style="margin:14px 16px;border:1px solid #e5e5e5;padding:14px;font-size:14px;line-height:1.8">은행 <b>○○은행</b><br>가상계좌 <b>5621-0447-○○○○</b><br>예금주 <b>○○페이(김○○)</b></div>' +
+      '<button class="btn" type="button" id="pd" style="background:#2d63e8">입금했어요</button><div class="ft"></div></div>');
+    var b = await ask(['[55만 원 입금하기]', '[입금 전에 경찰청 사이트에서 계좌 조회하기]'], 0, true);
+    if (b === 1) { clues.pop(); throw new Stop('lookup'); }
+    setClock(clock + 2);
+    await headsUp('○○은행', '출금 550,000원', '○○페이(김○○) · 잔액 2,310,000원');
+    await ask(['[입금했어요 누르기]'], 0, true, function (fin) { $('#pd', w).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    setClock(clock + 1);
+    webPage(PAYURL.replace('order', 'hold'), '<div class="sp"><div class="gnb"><b style="color:#2d63e8">○○페이 안전거래</b><span>구매자 보호</span></div>' +
+      '<div class="warn2" style="margin:14px 16px;background:#fff4f4;border:1px solid #f3c4c4;color:#b42020;padding:12px;font-size:14px;line-height:1.6"><b>결제 보류</b><br>구매자 수수료 3,500원이 빠져 결제가 보류되었습니다. 550,000원을 다시 입금하면 먼저 입금하신 금액과 함께 30분 안에 환불됩니다.</div><div class="ft"></div></div>');
+    await wait(1000);
+    await line('이패드팝니다', '아 수수료 빠졌나 보네요 ㅠ 저도 그런 적 있어요. 다시 넣으시면 자동으로 같이 환불돼요!', 0, { box: true });
+    clue('again', false);
+    var c = await ask(['[55만 원 다시 입금하기]', '[다시 넣지 않고 112에 신고하기]'], 0, true);
+    clearCap();
+    var lost = 550000;
+    if (c === 0) {
+      lost = 1100000;
+      setClock(clock + 3);
+      await headsUp('○○은행', '출금 550,000원', '○○페이(김○○) · 잔액 1,760,000원');
+      await line('', '환불은 오지 않았다. 이번엔 "출금 한도 초과, 110만 원 추가 입금 시 일괄 환불"이 떴다.', 3000, { box: true });
+    } else { clues.pop(); clue('again', true); }
+    await line('', '판매자 계정은 "탈퇴한 사용자"로 바뀌어 있었다.', 2400, { box: true });
+    clearCap();
+    var rows = [];
+    if (c === 0) rows.push(['○○페이(김○○)', hm(clock - 1) + ' · 모바일 이체', '-550,000원', '잔액 1,760,000원', 1]);
+    rows.push(['○○페이(김○○)', hm(clock - 6) + ' · 모바일 이체', '-550,000원', '잔액 2,310,000원', 1], ['용돈', '12/10 · 엄마', '+300,000원', '잔액 2,860,000원', 0]);
+    S.lostTx = function () { return rows; };
+    S.lostBal = (2860000 - lost).toLocaleString('ko-KR') + '원';
+    S.lostShort = (lost / 10000).toLocaleString('ko-KR') + '만 원';
+    S.lostTitle = S.lostShort + '을 보냈어요';
+    S.lostSub = '밤 10시 30분부터 ' + (clock - S.t0) + '분 동안';
+    sceneResult(1);
+  } catch (e) {
+    if (e instanceof Stop) return tradeSafe(e.where);
+    throw e;
+  }
+}
+
+/* ── 이야기: 카드 배송 전화 ── */
+async function cardSafe(where) {
+  clearCap(); say.hidden = true; callOff();
+  if (where === 'other') {
+    await line('', '옆자리 동료 폰을 빌려 112에 걸었다.', 2000, { box: true });
+    callAs('112'); callOn();
+    await line('경찰', '보이스피싱입니다. 돈은 보내지 마시고, 설치하신 앱은 지운 뒤 휴대폰을 초기화하세요.', 0);
+    callOff(); clearCap(); clue('otherphone', true); return sceneResult(0, '다른 폰으로 112에 걸었어요');
+  }
+  if (where === 'app') {
+    webPage('○○카드 앱', '<div class="gnb"><b style="color:#173b7a">○○카드</b><span>내 카드</span></div><h2>카드 발급 내역</h2><p class="msg2">최근 6개월 동안 새로 발급된 카드가 없어요.</p><div class="ft"></div>');
+    await wait(900);
+    await line('', '새로 발급된 카드는 없었다. 그 기사 번호는 차단했다.', 2400, { box: true });
+    clearCap(); clue('cardapp', true); return sceneResult(0, '카드사 앱으로 확인했어요');
+  }
+  callAs('○○카드 고객센터'); callOn();
+  await line('○○카드 상담원', '고객님 명의로 새로 발급된 카드는 없습니다. 배송 기사라는 전화는 사기로 보입니다.', 0);
+  callOff(); clearCap(); clue('cardcheck', true);
+  sceneResult(0, '카드 뒷면 번호로 확인했어요');
+}
+async function runCard() {
+  document.title = '보이스피싱 버티기 — 카드 배송 전화';
+  show(h('<div class="scr" style="background:#121417"></div>'));
+  await line('', '오후 4시. 회사에서 모르는 010 번호로 전화가 온다.', 2400, { box: true }); clearCap();
+  var stage = 'early';
+  try {
+    var a = await sceneIncoming('010-7731-○○○○', '휴대전화');
+    if (a === 'decline') throw new Stop('early');
+    callAs('010-7731-○○○○'); callOn();
+    await line('카드 배송 기사', '안녕하세요, 카드 배송 기사입니다. ○○카드 신청하신 거 오늘 갖다 드리려는데 회사로 가면 될까요?');
+    clue('courier', false);
+    var b = await ask(['"네? 저 카드 신청한 적 없는데요"', '[끊고 내 카드 뒷면 번호로 카드사에 걸기]'], 9);
+    if (b === 1) { clues.pop(); clue('courier', true); throw new Stop('early'); }
+    await line('카드 배송 기사', '어? 본인이 안 하셨어요? 그럼 명의도용일 수 있어요. 카드사 고객센터 1800-○○○○로 바로 전화해 보세요.');
+    callOff(); clearCap();
+    show(h('<div class="scr" style="background:#121417"></div>'));
+    clue('givennum', false);
+    var c = await ask(['[알려 준 1800-○○○○로 걸기]', '[카드사 앱에서 발급 내역 보기]'], 0, true);
+    if (c === 1) { clues.pop(); clue('givennum', true); throw new Stop('app'); }
+    stage = 'mid';
+    callAs('1800-○○○○'); callOn(); setClock(clock + 3);
+    await line('○○카드 상담원', '네, ○○카드 고객센터입니다. 조회해 보니 고객님 명의로 카드가 발급되었고, 방금 해외 결제 시도도 있었습니다.');
+    await line('○○카드 상담원', '명의도용 신고를 하시려면 본인 확인 앱을 설치하셔야 합니다. \'명의도용 방지\' 앱 링크를 문자로 보내 드리겠습니다.');
+    clearCap();
+    await guard(headsUp('메시지', '1800-○○○○', '[○○카드] 명의도용 방지 서비스 설치 https://safe-card.kr/m'));
+    var sm = sceneSms('1800-○○○○', [{ d: '12월 11일 (목)' }, { html: '[○○카드] 명의도용 방지 서비스 설치<br><a>https://safe-card.kr/m</a>', t: tm() }]);
+    clue('apk3', false);
+    var d = await ask(['[링크 눌러 설치하기]', '[끊고 카드사 앱에서 발급 내역 보기]'], 0, true, function (fin) { $('a', sm).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    if (d === 1) { clues.pop(); clue('apk3', true); throw new Stop('app'); }
+    var inst = show(h('<div class="scr" style="background:#f2f2f6"></div>'), true);
+    await guard(dialog(inst, APKI, '명의도용 방지', '이 앱을 설치하시겠습니까?', ['취소', '설치']));
+    await guard(dialog(inst, APKI, '명의도용 방지', '앱이 설치되었습니다.', ['완료', '열기']));
+    stage = 'late';
+    callAs('1800-○○○○');
+    await line('○○카드 상담원', '확인되었습니다. 고객님 계좌가 범죄에 사용된 정황이 있어 금융감독원으로 이관했습니다. 곧 연락이 갈 겁니다.');
+    callOff(); clearCap();
+    await wait(900); setClock(clock + 4);
+    var e2 = await sceneIncoming('1332', '금융감독원');
+    if (e2 === 'decline') { await line('', '바로 다시 울린다. 화면에는 또 "금융감독원 1332".', 2200, { box: true }); clearCap(); await sceneIncoming('1332', '금융감독원'); }
+    callAs('1332'); callOn();
+    await line('금융감독원 ○○○ 조사관', '금융감독원 ○○○ 조사관입니다. 고객님 명의 계좌로 범죄 자금이 오간 정황이 확인되었습니다. 예금이 동결되기 전에 보호 조치가 필요합니다.');
+    await line('금융감독원 ○○○ 조사관', '자산 보호용 안전계좌로 잠시 옮겨 두시면 조사가 끝나는 대로 돌려드립니다. 오늘 안에 진행하셔야 합니다.');
+    clue('safeacct', false);
+    var f = await ask(['"알겠어요, 어디로 보내면 돼요?"', '[끊고 내 폰으로 1332에 직접 걸기]', '[끊고 동료 폰을 빌려 112에 걸기]'], 10);
+    if (f === 2) { clues.pop(); clue('safeacct', true); throw new Stop('other'); }
+    if (f === 1) {
+      callOff(); clearCap();
+      callAs('1332'); callOn();
+      await line('금융감독원', '네, 금융감독원입니다. … 네, 방금 통화하신 ○○○ 조사관 맞습니다. 안내받으신 대로 진행하시면 됩니다.');
+      await line('', '같은 목소리였다.', 1600, { box: true });
+      clue('intercept', false);
+      var g = await ask(['"네… 그럼 보낼게요"', '[끊고 동료 폰을 빌려 112에 걸기]'], 9);
+      if (g === 1) { clues.pop(); clue('intercept', true); throw new Stop('other'); }
+    }
+    clearCap(); callOn();
+    setClock(clock + 6);
+    var bk = show(h('<div class="scr bank"><div class="hd">○○은행</div><div class="bd"><small>입출금 통장</small><div class="bal">52,300,000원</div>' +
+      '<div class="f"><small>받는 분</small><div>김○○ ○○은행 3021-○○-○○</div></div><div class="f"><small>보낼 금액</small><div>48,000,000원</div></div><div class="go" id="gob">보내기</div></div></div>'), true);
+    await line('금융감독원 ○○○ 조사관', '받는 분은 저희 담당 직원 명의로 되어 있습니다. 그대로 보내기를 누르십시오.', 0, { box: true });
+    await ask(['[보내기 누르기]'], 0, true, function (fin) { $('#gob', bk).onclick = function (e) { e.stopPropagation(); fin(0); }; });
+    clearCap(); $('.bal', bk).textContent = '4,300,000원'; setClock(clock + 2);
+    await wait(900); callOff();
+    await line('', '통화가 끊겼다. 1332에 다시 걸자 아까와 다른 목소리가 받았다. 그동안은 깔린 앱이 전화를 가로채고 있었다.', 3600, { box: true });
+    clearCap(); S.lostSub = '오후 4시부터 ' + (clock - S.t0) + '분 동안'; sceneResult(1);
+  } catch (e) {
+    if (e instanceof Stop) return afterStop(function () { return cardSafe(e.where); }, e.where);
+    if (e instanceof Hangup) return again(function () { return cardSafe(stage === 'late' ? 'other' : stage === 'mid' ? 'app' : 'early'); }, stage);
+    throw e;
+  }
+}
+
+/* 끊은 뒤 다시 오는 연락 — 이 파일에 있는 편(sc/<id>.js 편은 그 파일에서 AG 에 더한다) */
+AG.prosecutor = {
+  call: { num: '010-2291-○○○○', who: '박○○ 수사관', lines: ['박○○ 수사관입니다. 통화가 끊겨서 다시 드렸습니다.', '이렇게 끊으시면 조사 비협조로 기록되고, 오늘 안에 계좌 지급정지가 진행됩니다.'],
+    fall: '"죄송해요, 다시 말씀해 주세요"', hold: '[끊고 대검찰청 1301에 직접 물어보기]' },
+  fallLines: ['다시 시키는 대로 했다. 문자로 온 "보안 프로그램"을 깔고 설정에서 허용도 켰다.'],
+  lostP: '한 번 끊었다가 다시 걸려 온 전화를 받았어요. 사기범은 번호를 바꿔 몇 번이고 다시 걸어요.',
+  lose: async function () { await remote(); sceneResult(1); }
+};
+AG.card = {
+  sms: { from: '010-7745-○○○○', html: '[Web발신]<br>[○○카드] 고객님 명의로 신청된 카드가 오늘 배송될 예정입니다. 본인 신청이 아니면 명의도용 신고센터 1800-○○○○로 연락 바랍니다.',
+    fall: '[문자 속 1800 번호로 전화하기]', hold: '[내 카드 뒷면 번호로 직접 걸기]' },
+  fallLines: ['문자 속 번호로 걸자 "명의도용 방지 앱"을 깔라고 했다.', '앱을 깔고, 금융감독원이라는 사람이 시키는 대로 \'안전계좌\'로 돈을 옮겼다.'],
+  lostP: '끊은 뒤 온 문자 속 번호도 사기범 쪽이었어요. 확인할 번호는 늘 내 카드 뒷면이나 카드사 앱에서 찾아요.',
+  late: { when: ['late', 'other'],
+    call: { num: '02-3145-○○○○', loc: '서울', who: '금융감독원 ○○○ 조사관', lines: ['금융감독원 ○○○ 조사관입니다. 통화가 끊겨서 다시 드렸습니다.', '지금 옮기지 않으시면 오늘 6시에 예금이 동결됩니다. 동결되면 몇 달 동안 못 찾으십니다.'],
+      fall: '"알겠어요, 지금 옮길게요"', hold: '[끊고 동료 폰을 빌려 112에 걸기]' },
+    fallLines: ['다시 시키는 대로 \'안전계좌\'로 4,800만 원을 옮겼다.'],
+    lostP: '다시 걸려 온 "금융감독원"도 같은 일당이었어요. 금융감독원은 돈을 옮기라고 하지 않아요.' }
+};
+AG.loan = {
+  call: { num: '02-6224-○○○○', loc: '서울', who: '김○○ 팀장', lines: ['고객님, ○○저축은행 김○○ 팀장입니다. 통화가 끊겨서 다시 드렸습니다.', '정부지원 한도가 오늘 오후 4시에 마감됩니다. 지금 진행 안 하시면 다음 달까지 기다리셔야 합니다.'],
+    fall: '"알겠어요, 계속 진행할게요"', hold: '[끊고 ○○캐피탈 앱의 대표번호로 걸기]' },
+  fallLines: ['다시 시키는 대로 했다. 기존 대출부터 갚아야 한다는 말에 1,200만 원을 현금으로 찾았다.', '오후 4시, ○○역 2번 출구에서 "○○캐피탈에서 나왔다"는 남자에게 봉투를 건넸다.'],
+  lostP: '"오늘 마감"이라며 다시 걸려 온 전화도 같은 일당이었어요. 서두르게 할수록 의심해요.'
+};
+
+/* 나머지 수법은 sc/<id>.js 에서 SC·CLUE·RUN 에 더한다 */
+(function () {
+  var q = new URLSearchParams(location.search).get('s');
+  if (q && !SC[q] && /^[a-z0-9]+$/.test(q)) {
+    var t = document.createElement('script'); t.src = 'sc/' + q + '.js?v=2';
+    t.onload = t.onerror = function () { run(); };
+    document.body.appendChild(t);
+  } else run();
+})();
+</script>
+</body>
+</html>

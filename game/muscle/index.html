@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E4402B">
+<title>근육 키우기 시뮬레이터 — 3D 마네킹으로 운동 자세 잡기</title>
+<meta name="description" content="3D 마네킹의 손과 발을 끌어 운동 자세를 잡으면 힘이 들어간 근육이 자라요. 바벨, 덤벨, 풀업 바를 꺼내 동작을 찾고 처음 몸과 지금 몸을 비교해 봐요.">
+<meta property="og:title" content="멸치에서 시작해 근육을 키워 보세요">
+<meta property="og:description" content="마네킹을 직접 움직여 근육을 키우는 운동 시뮬레이터">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://importants-app.com/game/muscle/">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YR3RMTS5JD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-YR3RMTS5JD");</script>
+<style>
+:root { --cream:#ECEEF1; --paper:#FFFFFF; --ink:#15171A; --red:#E4402B; --blue:#2347C5; --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",system-ui,sans-serif; }
+* { box-sizing:border-box; }
+html, body { height:100%; margin:0; background:var(--cream); color:var(--ink); font-family:var(--font); overflow:hidden; -webkit-tap-highlight-color:transparent; }
+button { font-family:var(--font); font-weight:800; color:var(--ink); background:var(--paper); border:2.5px solid var(--ink); border-radius:10px; box-shadow:3px 3px 0 var(--ink); padding:7px 11px; font-size:14px; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+button:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+button.red { background:var(--red); color:var(--paper); }
+button.blue { background:var(--blue); color:var(--paper); }
+button.on { background:var(--ink); color:var(--paper); }
+button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+#app { height:100%; display:flex; flex-direction:column; }
+#top { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--red); color:var(--paper); border-bottom:4px solid var(--ink); }
+#top h1 { margin:0; font-size:24px; font-style:italic; font-weight:800; letter-spacing:-1px; line-height:1; text-shadow:3px 3px 0 var(--ink); white-space:nowrap; }
+#top .sp { flex:1; }
+#top button { padding:6px 10px; }
+#dexN { display:inline-block; min-width:1.4em; margin-left:4px; padding:0 4px; border-radius:6px; background:var(--ink); color:var(--paper); font-size:12px; }
+#stage { position:relative; flex:1 1 auto; min-height:0; overflow:hidden; }
+#cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
+.card { background:var(--paper); border:2.5px solid var(--ink); border-radius:12px; box-shadow:4px 4px 0 var(--ink); }
+#panel { position:absolute; left:10px; top:10px; width:190px; padding:8px 10px; pointer-events:none; }
+#panel h3 { margin:0 0 4px; font-size:13px; font-style:italic; font-weight:800; display:flex; justify-content:space-between; }
+#panel h3 b { color:var(--red); }
+#now { font-size:11px; font-weight:600; color:var(--blue); min-height:14px; margin-bottom:3px; }
+.mrow { display:grid; grid-template-columns:62px 1fr 34px; align-items:center; gap:5px; font-size:12px; font-weight:600; margin:3px 0; }
+.mbar { height:10px; border:2px solid var(--ink); border-radius:5px; background:var(--cream); overflow:hidden; }
+.mbar { position:relative; }
+.mbar i { display:block; height:100%; background:var(--red); }
+.mbar em { position:absolute; left:0; bottom:0; height:3px; background:var(--ink); }
+.mrow.tired span:first-child::after { content:' 지침'; font-size:9px; color:var(--blue); }
+.tiredline { margin-top:4px; font-size:11px; font-weight:800; color:var(--blue); }
+.mrow .pc { text-align:right; font-size:11px; }
+.mrow.max .pc { color:var(--red); }
+.idle { font-size:12px; font-weight:600; opacity:.6; }
+#right { position:absolute; right:10px; top:10px; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+#views { display:flex; gap:4px; }
+#views button { padding:5px 9px; font-size:13px; }
+#tools { display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+#tools button { font-size:12px; padding:5px 9px; }
+#bottom { position:absolute; left:0; right:0; bottom:8px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; padding:0 6px; pointer-events:none; }
+#bottom > * { pointer-events:auto; }
+#postures { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; padding:0 6px; }
+#postures button { font-size:13px; padding:6px 10px; }
+#locks { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; }
+#locks button { font-size:11px; padding:4px 8px; box-shadow:2px 2px 0 var(--ink); }
+#mlist { pointer-events:auto; }
+.mrow.multi { cursor:pointer; }
+.mrow small { font-size:10px; font-weight:600; opacity:.75; }
+.mrow.sub { padding-left:10px; font-size:11px; opacity:.9; }
+.mrow .tag { display:inline-block; font-size:9px; color:var(--paper); background:var(--blue); border-radius:4px; padding:0 3px; margin-left:2px; }
+.weakline { margin-top:4px; font-size:12px; font-weight:800; color:var(--red); }
+.strain { margin-top:4px; font-size:11px; font-weight:800; display:grid; grid-template-columns:52px 1fr 30px; gap:4px; align-items:center; }
+.strain .mbar i { background:var(--blue); }
+.strain.hi .mbar i { background:var(--red); }
+.note { font-size:11px; font-weight:600; opacity:.75; margin:8px 0 0; }
+#repbar { display:none; gap:6px; align-items:center; padding:5px 7px; }
+#repbar.show { display:flex; }
+#repbar .lab { font-size:12px; font-weight:800; }
+#bRep { font-size:14px; padding:7px 12px; touch-action:none; }
+#drawer { flex:0 0 auto; background:var(--ink); }
+#drawerTab { display:block; width:100%; border:0; border-radius:0; box-shadow:none; background:var(--ink); color:var(--paper); padding:6px; font-size:13px; letter-spacing:1px; }
+#drawerTab:active { transform:none; }
+#pal { display:flex; gap:8px; overflow-x:auto; padding:8px 10px 12px; background:var(--cream); border-top:3px solid var(--ink); }
+#drawer.closed #pal { display:none; }
+#pal button { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 10px; font-size:13px; touch-action:none; }
+#pal button small { font-size:10px; font-weight:600; opacity:.7; }
+#pop { position:absolute; display:none; min-width:180px; max-width:250px; padding:10px; z-index:5; }
+#pop.show { display:block; }
+#pop h4 { margin:0 0 8px; font-size:16px; font-style:italic; font-weight:800; }
+#pop h4 span { color:var(--red); }
+#pop .acts { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+#pop .acts button { font-size:13px; padding:6px 9px; }
+#pop .row { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:5px 0; font-size:13px; font-weight:600; }
+#pop .row button { padding:2px 10px; font-size:16px; box-shadow:2px 2px 0 var(--ink); }
+#pop .foot { display:flex; gap:6px; margin-top:8px; }
+#pop .foot button { font-size:12px; padding:5px 8px; flex:1; }
+#toasts { position:absolute; left:50%; top:12px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; z-index:6; width:max-content; max-width:92%; }
+.toast { padding:8px 14px; font-weight:800; font-size:15px; text-align:center; animation:pop .25s ease-out; }
+.toast.big { background:var(--red); color:var(--paper); font-size:18px; font-style:italic; }
+.toast.blue { background:var(--blue); color:var(--paper); }
+.toast small { display:block; font-size:12px; font-weight:600; opacity:.9; }
+@keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+#hint { position:absolute; left:50%; bottom:100px; transform:translateX(-50%); padding:7px 12px; font-size:13px; font-weight:600; max-width:86%; text-align:center; pointer-events:none; transition:opacity .5s; z-index:4; }
+#hint.hide { opacity:0; }
+#fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:4; }
+.gain { position:absolute; transform:translate(-50%,-50%); padding:3px 8px; font-weight:800; font-size:14px; background:var(--blue); color:var(--paper); border:2px solid var(--ink); border-radius:8px; white-space:nowrap; animation:rise 2.2s ease-out forwards; }
+@keyframes rise { 0% { opacity:0; transform:translate(-50%,-30%) scale(.7); } 15% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-260%) scale(1); } }
+#nogl { position:absolute; inset:20px; display:none; align-items:center; justify-content:center; text-align:center; font-weight:800; font-size:16px; padding:20px; }
+.modal { position:fixed; inset:0; background:rgba(21,23,26,.55); display:none; align-items:center; justify-content:center; z-index:20; padding:12px; }
+.modal.show { display:flex; }
+.modal .card { width:min(560px,100%); max-height:100%; overflow:auto; padding:14px 16px; }
+.modal h2 { margin:0 0 4px; font-size:26px; font-style:italic; font-weight:800; color:var(--red); letter-spacing:-1px; }
+.modal .line { margin:0 0 10px; font-weight:600; }
+#ttWrap { position:relative; background:var(--cream); border:2.5px solid var(--ink); border-radius:10px; height:300px; overflow:hidden; }
+#tt { width:100%; height:100%; display:block; touch-action:none; }
+#ttWrap .lbl { position:absolute; bottom:6px; left:8px; font-size:12px; font-weight:800; }
+.slider { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:12px; font-weight:800; }
+.slider input { flex:1; accent-color:var(--red); }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; font-size:13px; font-weight:600; }
+.stats div { background:var(--cream); border:2px solid var(--ink); border-radius:8px; padding:6px 8px; }
+.stats b { display:block; font-size:16px; color:var(--blue); }
+#bars .mrow { grid-template-columns:70px 1fr 44px; }
+#bars .mbar i { background:var(--blue); }
+#share { width:100%; min-height:62px; font-family:var(--font); font-size:13px; font-weight:600; border:2px solid var(--ink); border-radius:8px; padding:6px; background:var(--cream); resize:none; margin-top:8px; }
+.btnrow { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.btnrow button { flex:1; }
+#copyMsg { font-size:12px; font-weight:600; color:var(--blue); min-height:16px; }
+#dexGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; margin-top:8px; }
+#dexGrid div { border:2px solid var(--ink); border-radius:8px; padding:6px 8px; font-size:13px; font-weight:800; background:var(--cream); }
+#dexGrid div.f { background:var(--paper); }
+#dexGrid div small { display:block; font-size:11px; font-weight:600; color:var(--blue); }
+#dexGrid div.x { opacity:.55; }
+#invList { margin-top:10px; font-size:13px; font-weight:600; }
+#eprompt { position:absolute; display:none; z-index:4; padding:4px 10px; font-size:13px; transform:translate(-50%,-100%); white-space:nowrap; }
+#eprompt.show { display:block; }
+#joy { position:absolute; left:14px; bottom:110px; width:104px; height:104px; border-radius:50%; border:3px solid var(--ink); background:rgba(255,255,255,.55); display:none; z-index:4; touch-action:none; }
+#joy i { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; background:var(--red); border:3px solid var(--ink); box-shadow:2px 2px 0 var(--ink); }
+#bJump { position:absolute; left:126px; bottom:118px; display:none; z-index:4; padding:10px 12px; touch-action:none; }
+body.touch #joy, body.touch #bJump { display:block; }
+.stamina { margin-top:4px; font-size:11px; font-weight:800; display:flex; gap:6px; align-items:center; }
+.stamina .mbar { flex:1; }
+.stamina .mbar i { background:var(--blue); }
+.stamina.out { color:var(--red); }
+@media (max-width:560px) {
+  #top { padding:6px 8px; gap:6px; }
+  #top h1 { font-size:16px; text-shadow:2px 2px 0 var(--ink); }
+    #top button { font-size:12px; padding:5px 7px; }
+  #panel { width:146px; padding:6px 7px; left:6px; top:6px; }
+  .mrow { grid-template-columns:50px 1fr 30px; font-size:11px; }
+  #right { right:6px; top:6px; }
+  #views button { padding:4px 7px; font-size:12px; }
+  #tools button { font-size:11px; padding:4px 7px; }
+  #postures button { font-size:12px; padding:5px 8px; }
+  #hint { bottom:92px; font-size:12px; }
+  #ttWrap { height:240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast, .gain { animation:none; }
+  #hint { transition:none; }
+}
+.htag { position:absolute; display:none; transform:translateX(-50%); pointer-events:none; z-index:6; background:#15171A; color:#FFFFFF; font-weight:600; font-size:12px; padding:3px 8px; border-radius:6px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div>
+      <h1>근육 키우기 시뮬레이터</h1>
+    </div>
+    <div class="sp"></div>
+    <button id="bDex" aria-label="발견 도감">도감<span id="dexN">0</span></button>
+    <button id="bBody" class="blue">내 몸 보기</button>
+  </header>
+  <div id="stage">
+    <canvas id="cv" tabindex="0" aria-label="헬스장 장면. 몸의 동그라미를 끌어 자세를 바꿔요."></canvas>
+    <div id="panel" class="card" aria-live="polite">
+      <h3>일하는 근육 <span>반복 <b id="repN">0</b></span></h3>
+      <div id="now"></div>
+      <div id="mlist"><div class="idle">아직 조용해요</div></div>
+    </div>
+    <div id="right">
+      <div id="views">
+        <button data-v="앞">앞</button><button data-v="옆">옆</button><button data-v="뒤">뒤</button><button data-v="위">위</button>
+      </div>
+      <div id="tools">
+        <button id="bSym" class="on" aria-pressed="true">좌우 대칭 ON</button>
+        <button id="bUndo">되돌리기</button>
+        <button id="bReset">자세 초기화</button>
+        <button id="bSnd" aria-pressed="false">소리 OFF</button>
+      </div>
+    </div>
+    <div id="bottom">
+      <div id="repbar" class="card">
+        <span class="lab" id="repLab">방금 동작</span>
+        <button id="bRep" class="red">누르고 있으면 반복</button>
+        <button id="bAuto">자동</button>
+        <button id="bRepX" aria-label="반복 지우기">X</button>
+      </div>
+      <div id="locks">
+        <button data-l="scap" aria-pressed="false">날개뼈 고정</button><button data-l="chest" aria-pressed="false">가슴 열기</button><button data-l="arch" aria-pressed="false">허리 아치</button>
+      </div>
+      <div id="postures">
+        <button data-p="stand">서기</button><button data-p="sit">앉기</button><button data-p="lie">눕기</button><button data-p="prone">엎드리기</button><button data-p="hang">매달리기</button>
+      </div>
+    </div>
+    <div id="pop" class="card" role="dialog"></div>
+    <div id="toasts"></div>
+    <div id="hint" class="card hide"></div>
+    <button id="eprompt" class="card" type="button"></button>
+    <div id="joy" aria-label="이동 조이스틱"><i></i></div>
+    <button id="bJump" type="button">점프</button>
+    <div id="fx"></div>
+    <div id="nogl" class="card">이 브라우저에서는 3D 화면을 켜지 못했어요.<br>다른 브라우저로 열어 주세요.</div>
+  </div>
+  <div id="drawer">
+    <button id="drawerTab" aria-expanded="true">기구함 접기</button>
+    <div id="pal"></div>
+  </div>
+</div>
+
+<div class="modal" id="mBody" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="bTitle">아직은 멸치</h2>
+    <p class="line" id="bLine"></p>
+    <div id="ttWrap"><canvas id="tt"></canvas><span class="lbl">끌어서 돌리기</span></div>
+    <div class="slider"><span>처음 멸치</span><input type="range" id="mix" min="0" max="100" value="100" aria-label="처음 몸과 지금 몸 비교"><span>지금</span></div>
+    <div class="stats">
+      <div>제일 큰 근육<b id="sTop">-</b></div>
+      <div>제일 약한 곳<b id="sWeak">-</b></div>
+      <div>발견한 운동<b id="sDex">0</b></div>
+      <div>총 반복<b id="sReps">0</b></div>
+    </div>
+    <div id="bars"></div>
+    <textarea id="share" readonly aria-label="공유 문구"></textarea>
+    <div id="copyMsg"></div>
+    <div class="btnrow">
+      <button id="bCopy" class="red">공유</button>
+      <button id="bCont">계속하기</button>
+      <button id="bWipe">처음부터</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mDex" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2>발견 도감 <span id="dexCount" style="font-size:16px;color:var(--ink)"></span></h2>
+    <p class="line">해 본 동작만 이름이 붙어요. 나머지는 직접 찾아보세요.</p>
+    <div id="dexGrid"></div>
+    <div id="invList"></div>
+    <div class="btnrow"><button id="bDexClose">닫기</button></div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="sim.js?v=117"></script>
+<script src="view.js?v=117"></script>
+<script src="ui.js?v=117"></script>
+</body>
+</html>
